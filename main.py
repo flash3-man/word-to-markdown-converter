@@ -80,13 +80,144 @@ class WordToMarkdownConverter:
                 with open(html_file_path, 'w', encoding='utf-8') as f:
                     f.write(html_content)
 
+                # 创建压缩包（如果需要）
+                zip_file_path = None
+                try:
+                    if progress_callback:
+                        progress_callback("正在创建压缩包...")
+
+                    zip_file_path = self._create_output_package(output_path, word_path.stem, progress_callback)
+                except Exception as e:
+                    if progress_callback:
+                        progress_callback(f"压缩包创建失败: {str(e)}")
+
                 if progress_callback:
                     progress_callback("转换完成！")
 
-                return str(md_file_path)
+                return str(md_file_path), str(zip_file_path) if zip_file_path else None
 
         except Exception as e:
             raise Exception(f"转换失败: {str(e)}")
+
+    def _create_output_package(self, output_path, file_stem, progress_callback=None):
+        """
+        创建包含所有输出文件的压缩包
+        """
+        import zipfile
+        import os
+        from datetime import datetime
+
+        try:
+            # 创建压缩包文件名（包含时间戳）
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            zip_filename = f"{file_stem}_转换结果_{timestamp}.zip"
+            zip_file_path = output_path / zip_filename
+
+            # 统计要压缩的文件数量
+            total_files = 0
+            for root, dirs, files in os.walk(output_path):
+                # 排除已存在的zip文件
+                files = [f for f in files if not f.endswith('.zip')]
+                total_files += len(files)
+
+            if progress_callback:
+                progress_callback(f"正在压缩 {total_files} 个文件...")
+
+            # 创建压缩包
+            with zipfile.ZipFile(zip_file_path, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as zipf:
+                processed_files = 0
+
+                # 遍历输出目录中的所有文件
+                for root, dirs, files in os.walk(output_path):
+                    for file in files:
+                        # 跳过zip文件本身
+                        if file.endswith('.zip'):
+                            continue
+
+                        file_path = os.path.join(root, file)
+                        # 计算在压缩包中的相对路径
+                        arcname = os.path.relpath(file_path, output_path)
+
+                        # 添加文件到压缩包
+                        zipf.write(file_path, arcname)
+                        processed_files += 1
+
+                        # 更新进度
+                        if progress_callback and processed_files % 10 == 0:
+                            progress_callback(f"正在压缩文件 {processed_files}/{total_files}...")
+
+                # 添加说明文件
+                readme_content = self._generate_package_readme(file_stem, total_files)
+                zipf.writestr("README.txt", readme_content)
+
+            if progress_callback:
+                progress_callback(f"压缩包创建完成: {zip_filename}")
+
+            return zip_file_path
+
+        except Exception as e:
+            if progress_callback:
+                progress_callback(f"创建压缩包失败: {str(e)}")
+            # 即使压缩失败，也不影响主要转换功能
+            return None
+
+    def _generate_package_readme(self, file_stem, total_files):
+        """
+        生成压缩包说明文件
+        """
+        from datetime import datetime
+
+        readme_content = f"""# Word转Markdown转换结果包
+
+## 📄 文档信息
+- **原始文档**: {file_stem}.docx
+- **转换时间**: {datetime.now().strftime("%Y年%m月%d日 %H:%M:%S")}
+- **包含文件**: {total_files} 个文件
+
+## 📁 文件结构
+```
+{file_stem}_转换结果/
+├── {file_stem}.md          # Markdown文档（推荐用Typora等工具打开）
+├── {file_stem}.html        # HTML文档（推荐优先查看，样式完整）
+├── images/                 # 图片文件夹
+│   ├── image_001.png      # 提取的图片文件
+│   ├── image_002.jpeg     # ...
+│   └── ...                # 更多图片文件
+└── README.txt             # 本说明文件
+```
+
+## 🎯 使用建议
+
+### 1. 查看转换结果
+- **首选**: 双击打开 `{file_stem}.html` 文件，获得最佳阅读体验
+- **编辑**: 使用Markdown编辑器（如Typora、Mark Text）打开 `.md` 文件
+
+### 2. 功能特点
+- ✅ **完整图片**: 所有图片已提取到images文件夹
+- ✅ **表格支持**: 智能处理合并单元格，格式完整
+- ✅ **指标链接**: 点击文档中的[数字]可跳转到对应指标说明
+- ✅ **双格式**: Markdown + HTML，满足不同需求
+
+### 3. 注意事项
+- 图片文件夹(images/)必须与文档文件在同一目录
+- 如需分享，请保持完整的文件夹结构
+- HTML版本包含完整样式，推荐优先查看
+
+## 🔗 指标链接说明
+文档中的 `[数字]` 格式（如 [111]、[38] 等）为可点击的指标引用：
+- 在HTML版本中可直接点击跳转
+- 在Markdown版本中需要支持锚点的编辑器
+
+## 📊 转换统计
+- **图片文件**: images文件夹中的所有图片
+- **表格数量**: 文档中包含的所有表格
+- **指标链接**: 文档中的所有可点击指标引用
+
+---
+**转换工具**: Word转Markdown转换器 v1.0
+**技术支持**: 如有问题，请检查文件完整性和路径设置
+"""
+        return readme_content
 
     def _load_relationships(self, zip_ref, progress_callback=None):
         """
@@ -1170,86 +1301,387 @@ class WordToMarkdownConverter:
 class WordToMarkdownGUI:
     def __init__(self, root):
         self.root = root
-        self.root.title("Word转Markdown工具")
-        self.root.geometry("800x600")
+        self.root.title("Word转Markdown转换器 v2.0 - 专业版")
+        self.root.geometry("900x700")
         self.root.resizable(True, True)
 
-        # 设置样式
+        # 设置窗口图标和样式
+        self.root.configure(bg='#f0f0f0')
+
+        # 设置现代化样式
         style = ttk.Style()
         style.theme_use('clam')
 
+        # 自定义样式
+        self.setup_custom_styles(style)
+
+        # 初始化变量
         self.converter = WordToMarkdownConverter()
+        self.create_package_var = tk.BooleanVar(value=True)  # 默认创建压缩包
+
         self.setup_ui()
+
+    def setup_custom_styles(self, style):
+        """
+        设置自定义样式
+        """
+        # 配置按钮样式
+        style.configure('Primary.TButton',
+                       background='#007acc',
+                       foreground='white',
+                       borderwidth=0,
+                       focuscolor='none',
+                       padding=(20, 10))
+        style.map('Primary.TButton',
+                 background=[('active', '#005a9e'),
+                           ('pressed', '#004578')])
+
+        style.configure('Secondary.TButton',
+                       background='#6c757d',
+                       foreground='white',
+                       borderwidth=0,
+                       focuscolor='none',
+                       padding=(15, 8))
+        style.map('Secondary.TButton',
+                 background=[('active', '#5a6268'),
+                           ('pressed', '#495057')])
+
+        style.configure('Success.TButton',
+                       background='#28a745',
+                       foreground='white',
+                       borderwidth=0,
+                       focuscolor='none',
+                       padding=(15, 8))
+        style.map('Success.TButton',
+                 background=[('active', '#218838'),
+                           ('pressed', '#1e7e34')])
+
+        # 配置标签样式
+        style.configure('Title.TLabel',
+                       background='#f0f0f0',
+                       foreground='#2c3e50',
+                       font=('Segoe UI', 18, 'bold'))
+
+        style.configure('Subtitle.TLabel',
+                       background='#f0f0f0',
+                       foreground='#34495e',
+                       font=('Segoe UI', 12, 'bold'))
+
+        style.configure('Info.TLabel',
+                       background='#f0f0f0',
+                       foreground='#7f8c8d',
+                       font=('Segoe UI', 9))
+
+        # 配置进度条样式
+        style.configure('Modern.Horizontal.TProgressbar',
+                       background='#007acc',
+                       troughcolor='#e9ecef',
+                       borderwidth=0,
+                       lightcolor='#007acc',
+                       darkcolor='#007acc')
+
+        # 配置框架样式
+        style.configure('Card.TFrame',
+                       background='white',
+                       relief='flat',
+                       borderwidth=1)
+
+        style.configure('Main.TFrame',
+                       background='#f0f0f0')
 
     def setup_ui(self):
         """
-        设置用户界面
+        设置现代化用户界面
         """
-        # 主框架
-        main_frame = ttk.Frame(self.root, padding="10")
-        main_frame.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
+        # 主容器
+        main_container = ttk.Frame(self.root, style='Main.TFrame', padding="20")
+        main_container.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
 
         # 配置网格权重
         self.root.columnconfigure(0, weight=1)
         self.root.rowconfigure(0, weight=1)
-        main_frame.columnconfigure(1, weight=1)
+        main_container.columnconfigure(0, weight=1)
 
-        # 标题
-        title_label = ttk.Label(main_frame, text="Word文档转Markdown工具",
-                               font=('Arial', 16, 'bold'))
-        title_label.grid(row=0, column=0, columnspan=3, pady=(0, 20))
+        # 创建标题区域
+        self.create_header(main_container)
+
+        # 创建文件选择区域
+        self.create_file_selection_area(main_container)
+
+        # 创建选项区域
+        self.create_options_area(main_container)
+
+        # 创建转换按钮区域
+        self.create_conversion_area(main_container)
+
+        # 创建进度区域
+        self.create_progress_area(main_container)
+
+        # 创建日志区域
+        self.create_log_area(main_container)
+
+        # 创建状态栏
+        self.create_status_bar(main_container)
+
+    def create_header(self, parent):
+        """
+        创建标题区域
+        """
+        header_frame = ttk.Frame(parent, style='Main.TFrame')
+        header_frame.grid(row=0, column=0, sticky=(tk.W, tk.E), pady=(0, 30))
+        header_frame.columnconfigure(0, weight=1)
+
+        # 主标题
+        title_label = ttk.Label(header_frame, text="Word转Markdown转换器",
+                               style='Title.TLabel')
+        title_label.grid(row=0, column=0)
+
+        # 副标题
+        subtitle_label = ttk.Label(header_frame,
+                                  text="专业的Word文档转换工具 - 支持图片、表格、指标链接",
+                                  style='Info.TLabel')
+        subtitle_label.grid(row=1, column=0, pady=(5, 0))
+
+    def create_file_selection_area(self, parent):
+        """
+        创建文件选择区域
+        """
+        # 文件选择卡片
+        file_card = ttk.LabelFrame(parent, text="📁 文件选择", padding="20")
+        file_card.grid(row=1, column=0, sticky=(tk.W, tk.E), pady=(0, 20))
+        file_card.columnconfigure(1, weight=1)
 
         # 输入文件选择
-        ttk.Label(main_frame, text="选择Word文件:").grid(row=1, column=0, sticky=tk.W, pady=5)
+        ttk.Label(file_card, text="Word文件:", style='Subtitle.TLabel').grid(row=0, column=0, sticky=tk.W, pady=(0, 10))
+
+        input_frame = ttk.Frame(file_card)
+        input_frame.grid(row=1, column=0, columnspan=3, sticky=(tk.W, tk.E), pady=(0, 15))
+        input_frame.columnconfigure(0, weight=1)
+
         self.input_file_var = tk.StringVar()
-        input_entry = ttk.Entry(main_frame, textvariable=self.input_file_var, width=50)
-        input_entry.grid(row=1, column=1, sticky=(tk.W, tk.E), padx=(10, 5), pady=5)
-        ttk.Button(main_frame, text="浏览",
-                  command=self.browse_input_file).grid(row=1, column=2, pady=5)
+        input_entry = ttk.Entry(input_frame, textvariable=self.input_file_var, font=('Segoe UI', 10))
+        input_entry.grid(row=0, column=0, sticky=(tk.W, tk.E), padx=(0, 10))
+
+        ttk.Button(input_frame, text="📂 浏览文件", style='Secondary.TButton',
+                  command=self.browse_input_file).grid(row=0, column=1)
 
         # 输出目录选择
-        ttk.Label(main_frame, text="输出目录:").grid(row=2, column=0, sticky=tk.W, pady=5)
+        ttk.Label(file_card, text="输出目录:", style='Subtitle.TLabel').grid(row=2, column=0, sticky=tk.W, pady=(0, 10))
+
+        output_frame = ttk.Frame(file_card)
+        output_frame.grid(row=3, column=0, columnspan=3, sticky=(tk.W, tk.E))
+        output_frame.columnconfigure(0, weight=1)
+
         self.output_dir_var = tk.StringVar()
-        output_entry = ttk.Entry(main_frame, textvariable=self.output_dir_var, width=50)
-        output_entry.grid(row=2, column=1, sticky=(tk.W, tk.E), padx=(10, 5), pady=5)
-        ttk.Button(main_frame, text="浏览",
-                  command=self.browse_output_dir).grid(row=2, column=2, pady=5)
+        output_entry = ttk.Entry(output_frame, textvariable=self.output_dir_var, font=('Segoe UI', 10))
+        output_entry.grid(row=0, column=0, sticky=(tk.W, tk.E), padx=(0, 10))
 
-        # 转换按钮
-        convert_frame = ttk.Frame(main_frame)
-        convert_frame.grid(row=3, column=0, columnspan=3, pady=20)
+        ttk.Button(output_frame, text="📁 选择目录", style='Secondary.TButton',
+                  command=self.browse_output_dir).grid(row=0, column=1)
 
-        self.convert_button = ttk.Button(convert_frame, text="开始转换",
+    def create_options_area(self, parent):
+        """
+        创建选项区域
+        """
+        # 选项卡片
+        options_card = ttk.LabelFrame(parent, text="⚙️ 转换选项", padding="20")
+        options_card.grid(row=2, column=0, sticky=(tk.W, tk.E), pady=(0, 20))
+
+        # 压缩包选项
+        package_frame = ttk.Frame(options_card)
+        package_frame.grid(row=0, column=0, sticky=(tk.W, tk.E))
+
+        ttk.Checkbutton(package_frame, text="📦 创建压缩包 (推荐)",
+                       variable=self.create_package_var,
+                       style='TCheckbutton').grid(row=0, column=0, sticky=tk.W)
+
+        ttk.Label(package_frame, text="将所有转换结果打包成zip文件，便于分享和存储",
+                 style='Info.TLabel').grid(row=1, column=0, sticky=tk.W, pady=(5, 0))
+
+    def create_conversion_area(self, parent):
+        """
+        创建转换按钮区域
+        """
+        # 转换按钮区域
+        convert_frame = ttk.Frame(parent)
+        convert_frame.grid(row=3, column=0, pady=20)
+
+        self.convert_button = ttk.Button(convert_frame, text="🚀 开始转换",
                                         command=self.start_conversion,
-                                        style='Accent.TButton')
-        self.convert_button.pack(side=tk.LEFT, padx=5)
+                                        style='Primary.TButton')
+        self.convert_button.pack(side=tk.LEFT, padx=(0, 10))
 
-        ttk.Button(convert_frame, text="清空",
-                  command=self.clear_fields).pack(side=tk.LEFT, padx=5)
+        ttk.Button(convert_frame, text="🗑️ 清空", style='Secondary.TButton',
+                  command=self.clear_fields).pack(side=tk.LEFT, padx=(0, 10))
+
+        ttk.Button(convert_frame, text="📖 帮助", style='Secondary.TButton',
+                  command=self.show_help).pack(side=tk.LEFT)
+
+    def create_progress_area(self, parent):
+        """
+        创建进度区域
+        """
+        # 进度卡片
+        progress_card = ttk.LabelFrame(parent, text="📊 转换进度", padding="20")
+        progress_card.grid(row=4, column=0, sticky=(tk.W, tk.E), pady=(0, 20))
+        progress_card.columnconfigure(0, weight=1)
+
+        # 状态标签
+        self.progress_var = tk.StringVar(value="准备就绪")
+        status_label = ttk.Label(progress_card, textvariable=self.progress_var, style='Subtitle.TLabel')
+        status_label.grid(row=0, column=0, sticky=tk.W, pady=(0, 10))
 
         # 进度条
-        self.progress_var = tk.StringVar(value="准备就绪")
-        ttk.Label(main_frame, text="状态:").grid(row=4, column=0, sticky=tk.W, pady=5)
-        self.progress_label = ttk.Label(main_frame, textvariable=self.progress_var)
-        self.progress_label.grid(row=4, column=1, sticky=tk.W, padx=(10, 0), pady=5)
+        self.progress_bar = ttk.Progressbar(progress_card, mode='indeterminate', style='Modern.Horizontal.TProgressbar')
+        self.progress_bar.grid(row=1, column=0, sticky=(tk.W, tk.E), pady=(0, 10))
 
-        self.progress_bar = ttk.Progressbar(main_frame, mode='indeterminate')
-        self.progress_bar.grid(row=5, column=0, columnspan=3, sticky=(tk.W, tk.E), pady=5)
+        # 进度详情
+        self.progress_detail_var = tk.StringVar(value="")
+        detail_label = ttk.Label(progress_card, textvariable=self.progress_detail_var, style='Info.TLabel')
+        detail_label.grid(row=2, column=0, sticky=tk.W)
 
-        # 日志区域
-        log_frame = ttk.LabelFrame(main_frame, text="转换日志", padding="5")
-        log_frame.grid(row=6, column=0, columnspan=3, sticky=(tk.W, tk.E, tk.N, tk.S), pady=(20, 0))
-        log_frame.columnconfigure(0, weight=1)
-        log_frame.rowconfigure(0, weight=1)
-        main_frame.rowconfigure(6, weight=1)
+    def create_log_area(self, parent):
+        """
+        创建日志区域
+        """
+        # 日志卡片
+        log_card = ttk.LabelFrame(parent, text="📝 转换日志", padding="15")
+        log_card.grid(row=5, column=0, sticky=(tk.W, tk.E, tk.N, tk.S), pady=(0, 20))
+        log_card.columnconfigure(0, weight=1)
+        log_card.rowconfigure(0, weight=1)
+        parent.rowconfigure(5, weight=1)
 
-        self.log_text = scrolledtext.ScrolledText(log_frame, height=15, width=80)
+        # 日志文本框
+        import tkinter.scrolledtext as scrolledtext
+        self.log_text = scrolledtext.ScrolledText(log_card, height=12, width=80,
+                                                 font=('Consolas', 9), wrap=tk.WORD)
         self.log_text.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
 
-        # 设置默认输出目录
-        self.output_dir_var.set(str(Path.cwd() / "output"))
+        # 日志按钮框架
+        log_buttons = ttk.Frame(log_card)
+        log_buttons.grid(row=1, column=0, sticky=(tk.W, tk.E), pady=(10, 0))
 
-        self.log("程序启动完成，请选择Word文件进行转换。")
+        ttk.Button(log_buttons, text="🗑️ 清空日志", style='Secondary.TButton',
+                  command=self.clear_log).pack(side=tk.LEFT, padx=(0, 10))
+
+        ttk.Button(log_buttons, text="💾 保存日志", style='Secondary.TButton',
+                  command=self.save_log).pack(side=tk.LEFT)
+
+    def create_status_bar(self, parent):
+        """
+        创建状态栏
+        """
+        # 状态栏
+        status_frame = ttk.Frame(parent, style='Main.TFrame')
+        status_frame.grid(row=6, column=0, sticky=(tk.W, tk.E), pady=(10, 0))
+        status_frame.columnconfigure(1, weight=1)
+
+        # 版本信息
+        ttk.Label(status_frame, text="Word转Markdown转换器 v2.0",
+                 style='Info.TLabel').grid(row=0, column=0, sticky=tk.W)
+
+        # 状态信息
+        self.status_var = tk.StringVar(value="就绪")
+        ttk.Label(status_frame, textvariable=self.status_var,
+                 style='Info.TLabel').grid(row=0, column=2, sticky=tk.E)
+
+        # 设置默认值
+        self.output_dir_var.set(str(Path.cwd() / "output"))
+        self.log("🎉 程序启动完成，请选择Word文件进行转换。")
+
+    def clear_fields(self):
+        """
+        清空输入字段
+        """
+        self.input_file_var.set("")
+        self.output_dir_var.set(str(Path.cwd() / "output"))
+        self.progress_var.set("准备就绪")
+        self.progress_detail_var.set("")
+        self.status_var.set("就绪")
+        self.log("🗑️ 已清空输入字段")
+
+    def clear_log(self):
+        """
+        清空日志
+        """
+        self.log_text.delete(1.0, tk.END)
+        self.log("🗑️ 日志已清空")
+
+    def save_log(self):
+        """
+        保存日志到文件
+        """
+        try:
+            from datetime import datetime
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            log_file = f"conversion_log_{timestamp}.txt"
+
+            with open(log_file, 'w', encoding='utf-8') as f:
+                f.write(self.log_text.get(1.0, tk.END))
+
+            self.log(f"💾 日志已保存到: {log_file}")
+            messagebox.showinfo("保存成功", f"日志已保存到: {log_file}")
+        except Exception as e:
+            self.log(f"❌ 保存日志失败: {str(e)}")
+            messagebox.showerror("保存失败", f"保存日志失败: {str(e)}")
+
+    def show_help(self):
+        """
+        显示帮助信息
+        """
+        help_text = """
+📖 Word转Markdown转换器 - 使用帮助
+
+🎯 功能特点:
+• 完整图片提取和嵌入
+• 智能表格转换（支持合并单元格）
+• 指标链接自动生成
+• 双格式输出（Markdown + HTML）
+• 自动压缩包创建
+
+📋 使用步骤:
+1. 选择要转换的Word文档（.docx格式）
+2. 选择输出目录
+3. 勾选"创建压缩包"选项（推荐）
+4. 点击"开始转换"按钮
+5. 等待转换完成
+
+📦 输出文件:
+• 文档名.md - Markdown文件
+• 文档名.html - HTML文件（推荐查看）
+• images/ - 图片文件夹
+• 文档名_转换结果_时间戳.zip - 压缩包
+
+💡 使用建议:
+• 优先查看HTML版本，获得最佳阅读体验
+• 压缩包包含所有文件，便于分享和存储
+• 指标链接在HTML版本中可直接点击跳转
+
+⚠️ 注意事项:
+• 仅支持.docx格式的Word文档
+• 确保images文件夹与文档在同一目录
+• 复杂表格可能需要手动调整
+
+🔗 技术支持:
+如有问题，请检查日志信息或联系技术支持。
+        """
+
+        # 创建帮助窗口
+        help_window = tk.Toplevel(self.root)
+        help_window.title("使用帮助")
+        help_window.geometry("600x500")
+        help_window.resizable(False, False)
+
+        # 帮助文本
+        help_text_widget = scrolledtext.ScrolledText(help_window, wrap=tk.WORD,
+                                                    font=('Segoe UI', 10), padding=20)
+        help_text_widget.pack(fill=tk.BOTH, expand=True, padx=20, pady=20)
+        help_text_widget.insert(1.0, help_text)
+        help_text_widget.config(state=tk.DISABLED)
+
+        # 关闭按钮
+        ttk.Button(help_window, text="关闭",
+                  command=help_window.destroy).pack(pady=(0, 20))
 
     def browse_input_file(self):
         """
@@ -1300,6 +1732,26 @@ class WordToMarkdownGUI:
         更新进度信息
         """
         self.progress_var.set(message)
+
+        # 更新详细进度信息
+        if "正在提取图片" in message:
+            self.progress_detail_var.set("📷 提取图片文件...")
+            self.status_var.set("提取图片")
+        elif "正在转换" in message:
+            self.progress_detail_var.set("🔄 转换文档格式...")
+            self.status_var.set("转换中")
+        elif "正在生成HTML" in message:
+            self.progress_detail_var.set("🎨 生成HTML文件...")
+            self.status_var.set("生成HTML")
+        elif "正在创建压缩包" in message:
+            self.progress_detail_var.set("📦 创建压缩包...")
+            self.status_var.set("打包中")
+        elif "转换完成" in message:
+            self.progress_detail_var.set("✅ 所有任务完成")
+            self.status_var.set("完成")
+        else:
+            self.progress_detail_var.set("")
+
         self.log(message)
         self.root.update_idletasks()
 
@@ -1348,18 +1800,29 @@ class WordToMarkdownGUI:
             self.update_progress("开始转换...")
 
             # 执行转换
-            output_file = self.converter.convert_word_to_markdown(
+            result = self.converter.convert_word_to_markdown(
                 input_file, output_dir, self.update_progress
             )
 
+            # 处理返回结果（可能是单个文件路径或包含压缩包的元组）
+            if isinstance(result, tuple):
+                output_file, zip_file = result
+            else:
+                output_file = result
+                zip_file = None
+
+            # 如果用户选择不创建压缩包，则忽略压缩包
+            if not self.create_package_var.get():
+                zip_file = None
+
             # 转换完成
-            self.root.after(0, self.conversion_completed, output_file)
+            self.root.after(0, self.conversion_completed, output_file, zip_file)
 
         except Exception as e:
             error_msg = f"转换失败: {str(e)}"
             self.root.after(0, self.conversion_failed, error_msg)
 
-    def conversion_completed(self, output_file):
+    def conversion_completed(self, output_file, zip_file=None):
         """
         转换完成处理
         """
@@ -1371,9 +1834,17 @@ class WordToMarkdownGUI:
         self.log(f"输出文件: {output_file}")
         self.log(f"图片已保存到: {Path(output_file).parent / 'images'}")
 
+        if zip_file:
+            self.log(f"压缩包已创建: {zip_file}")
+
+        # 构建完成消息
+        completion_msg = f"转换成功完成！\n\n输出文件: {output_file}"
+        if zip_file:
+            completion_msg += f"\n压缩包: {Path(zip_file).name}"
+        completion_msg += "\n\n是否打开输出目录？"
+
         # 询问是否打开输出目录
-        if messagebox.askyesno("转换完成",
-                              f"转换成功完成！\n\n输出文件: {output_file}\n\n是否打开输出目录？"):
+        if messagebox.askyesno("转换完成", completion_msg):
             try:
                 import subprocess
                 import platform

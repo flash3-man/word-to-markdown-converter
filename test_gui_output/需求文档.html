@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>需求文档</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #fff;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            color: #2c3e50;
+            margin-top: 2em;
+            margin-bottom: 1em;
+            font-weight: 600;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 0.3em;
+        }
+
+        h2 {
+            font-size: 2em;
+            border-bottom: 2px solid #e74c3c;
+            padding-bottom: 0.3em;
+        }
+
+        h3 {
+            font-size: 1.5em;
+            color: #e67e22;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1.5em 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px 15px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tr:hover {
+            background-color: #e8f4fd;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin: 5px 0;
+        }
+
+        ul, ol {
+            margin: 1em 0;
+            padding-left: 2em;
+        }
+
+        li {
+            margin: 0.5em 0;
+        }
+
+        a {
+            color: #3498db;
+            text-decoration: none;
+            border-bottom: 1px dotted #3498db;
+        }
+
+        a:hover {
+            color: #2980b9;
+            border-bottom: 1px solid #2980b9;
+        }
+
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+
+        blockquote {
+            border-left: 4px solid #3498db;
+            margin: 1em 0;
+            padding: 0.5em 1em;
+            background-color: #f8f9fa;
+            font-style: italic;
+        }
+
+        .indicator-ref {
+            background-color: #e8f5e8;
+            padding: 1em;
+            border-radius: 8px;
+            margin: 2em 0;
+        }
+
+        .indicator-ref h2 {
+            color: #27ae60;
+            border-bottom: 2px solid #27ae60;
+        }
+
+        .indicator-item {
+            margin: 0.5em 0;
+            padding: 0.5em;
+            background-color: white;
+            border-radius: 4px;
+            border-left: 3px solid #27ae60;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 1.5em 0;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+
+            th, td {
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<h1>** 广东超悦需求评估分析**</h1>
+<p>一、需求描述：</p>
+<p>1、开发移动端，实现数据展示、查询、可视化、大屏。</p>
+<p>2、使用H5开发，APP和安卓的底座由超悦提供，由我们实现H5网页端的展示，配合整合到IOS和安卓底座，由超悦统一管理二个平台的APK和发布；</p>
+<p>3、面向对象：经销商管理人员、老板等管理高层；</p>
+<p>二、移动端和业务数据流转关系：</p>
+<p>1、业务数据库在云端，SAAS平台；</p>
+<p>2、目前业务数据是每个经销商有一个数据库实体；</p>
+<p>3、APP数据查询步骤：</p>
+<p>3.1 用户登录手机-根据登录信息判定查询数据库实体；</p>
+<p>3.2 业务数据通过定时任务，清洗、整理、生成APP报表的结构数据；</p>
+<p>3.3 渲染移动端界面和数据展示；</p>
+<p><img src="images/image_001.png" alt="image" title="image"></p>
+<ul><li>技术架构需求：</li></ul>
+<p>后端微服务技术架构：</p>
+<p><img src="images/image_112.png" alt="d4e724787dd607ec012ec3700a8c385" title="d4e724787dd607ec012ec3700a8c385"></p>
+<p>微服务组件：</p>
+<p><img src="images/image_183.jpeg" alt="69e3f32ba51069101543a85568f309c" title="69e3f32ba51069101543a85568f309c"></p>
+<ul><li>功能清单</li></ul>
+<ul><li>后台管理</li></ul>
+<ul><li>后台登录</li></ul>
+<ul><li>用于登录后台，查看日志、任务等内容；</li></ul>
+<ul><li>日志管理</li></ul>
+<ul><li>记录查询操作日志、任务调度日志；</li></ul>
+<ul><li>任务调度</li></ul>
+<ul><li>定时任务列表</li></ul>
+<ul><li>业务数据任务</li></ul>
+<ul><li>根据移动端业务报表编写业务数据归集，通过任务调度作业，定时获取及写入数据；</li></ul>
+<ul><li>每个任务执行完成后，生成新的业务数据版本号，移动端查询时根据业务数据版本号，查询不同版本数据，以便在定时任务执行时，数据异常的情况；</li></ul>
+<ul><li>移动端</li></ul>
+<ul><li>综合</li></ul>
+<ul><li>首页</li></ul>
+<br>
+<div class="table-container">
+<table>
+<tr><th>图片</th><th>模块</th><th>内容</th><th>说明</th></tr>
+<tr><td><img src="images/image_194.jpeg" alt="IMG_256" title="IMG_256"></td><td>顶部内容汇总</td><td>左侧提醒信息，搜索栏</td><td>显示不同的信息，搜索栏可以搜索指标，功能，客户，商品</td></tr>
+<tr><th>↑ 同上</th><th>首页表头汇总</th><th>本月销售金额 （ <a href="#indicator-111">111</a> ） 、今日销售金额 （ <a href="#indicator-111">111</a> ） 、上月销售金额 （ <a href="#indicator-111">111</a> ） 、昨天销售金额 （ <a href="#indicator-111">111</a> ） 、本月净销售额 （ <a href="#indicator-38">38</a> ） 、本月销售金额 （ <a href="#indicator-111">111</a> ） 、本月销售已结 （ <a href="#indicator-126">126</a> ） 、本月退货金额 （ <a href="#indicator-85">85</a> ） 、本月销售未结 <a href="#indicator-120">120</a> 、应收余额 <a href="#indicator-130">130</a> 、本月客户回 款 <a href="#indicator-56">56</a></th><th>点击可以跳转进入明细汇总页面</th></tr>
+<tr><th>↑ 同上</th><th>快速功能入口</th><th>比如员工月报、综合月报等，是从功能清单上面选择并且允许用户自行配置快速功能入口</th><th>点击可以进入全功能清单，选择或者取消放到首页快捷功能入口栏。</th></tr>
+<tr><th></th><th>进行中的目标汇总功能</th><th>目标统计并显示进度，具体的指标有（目标，已完成，差额），单个目标有置顶功能选项按钮和选项按钮（点击可选择看部门表现和看员工表现按钮）</th><th>点击查看全部可以进入目标列表界面，点击某个目标详情介绍，并且提供部门表现，点击后进入部门目标明细界面、点击员工表现进入员工目标明细界面</th></tr>
+<tr><th></th><th>底部有四大按钮部件</th><th>点击后进入不同的界面</th><th>按钮内容分别是首页，关注，解读，我的</th></tr>
+</table>
+</div>
+<p>指标计算说明：</p>
+<p>订单金额 <a href="#indicator-13">13</a></p>
+<p>退货金额 <a href="#indicator-85">85</a></p>
+<ul><li>员工月报</li></ul>
+<br>
+<div class="table-container">
+<table>
+<tr><th>图片</th><th>模块</th><th>内容</th><th>说明</th></tr>
+<tr><td><img src="images/image_205.jpeg" alt="8c4bcda1344abcec7461f2cf94109cb9" title="8c4bcda1344abcec7461f2cf94109cb9"></td><td>顶部左侧日期快速查询条件，右侧与会议投屏按钮</td><td>显示本月的时间 会议投屏</td><td>用来统计这个月份员工的数据 将员工的数据投到大屏上</td></tr>
+<tr><th>↑ 同上</th><th>员工月报表的业绩信息模块</th><th>包括净销售额（元） <a href="#indicator-38">38</a> ，销售金额（元） <a href="#indicator-111">111</a> ，退货金额（元） <a href="#indicator-85">85</a> ，铺货客户数 <a href="#indicator-70">70</a> ，销售已结金额 ： <a href="#indicator-126">126</a> ， 销售未结金额： <a href="#indicator-120">120</a> ，单位（元）</th><th>用于展示员工的销售数据</th></tr>
+<tr><th>↑ 同上</th><th>筛选栏</th><th>支持品牌选择和按员工选择的选择器，右侧有品牌详情按钮</th><th>点击品牌选择弹出品牌选择器，选好品牌数据（只能选一个品牌）后确认筛选出指定的数据，同理点击按员工弹出弹窗，里面包含两个选择（按员工和按部门），点击后筛选不同的数据；点击品牌详情按钮后跳转到品牌销售/退货汇总表</th></tr>
+<tr><td><img src="images/image_216.jpeg" alt="9619caa2977db5fcaae9a2484adae9ae" title="9619caa2977db5fcaae9a2484adae9ae"></td><td>日期快速查询条件</td><td>根据日期范围汇总数据</td><td>支持不同的时间段选择</td></tr>
+<tr><td><img src="images/image_227.png" alt="b0c6859e2accabeeb94df7e3945288bd" title="b0c6859e2accabeeb94df7e3945288bd"> <img src="images/image_238.jpeg" alt="fc004bc2b20aa0c40b2f2c51f9fbfcec" title="fc004bc2b20aa0c40b2f2c51f9fbfcec"></td><td>数据区展示模块</td><td>数据表的字段有净销售额 <a href="#indicator-38">38</a> ，销售金额 <a href="#indicator-111">111</a> ，退货金额 <a href="#indicator-85">85</a> ，拜访客户数 <a href="#indicator-2">2</a> ，拜访客户次数 <a href="#indicator-3">3</a> ，铺货客户数 <a href="#indicator-70">70</a> ，成交客单价 <a href="#indicator-8">8</a> ，销售已结金额 <a href="#indicator-126">126</a> ，销售未结金额 <a href="#indicator-120">120</a> ，客户回款金额 <a href="#indicator-56">56</a></td><td>选择按员工筛选就展示员工月报的数据，按部门筛选则展示部门对应的数据，数据支持排序功能，同时有细节需要注意，当选择某一个具体品牌段时候，对应的字段段旁边出现该品牌名，添加的字段有净销售额 <a href="#indicator-38">38</a> ，销售金额 <a href="#indicator-111">111</a> ，退货金额 <a href="#indicator-85">85</a> ，铺货客户数 <a href="#indicator-70">70</a> ，成交客单价 <a href="#indicator-8">8</a> 。数据区支持横屏看</td></tr>
+</table>
+</div>
+<ul><li>电视大屏</li></ul>
+<br>
+<div class="table-container">
+<table>
+<tr><th>内容</th><th>说明</th></tr>
+<tr><th>投屏</th><th>点击后申请相机权限，然后扫描二维码授权登录</th></tr>
+</table>
+</div>
+<ul><li>目标管理</li></ul>
+<br>
+<div class="table-container">
+<table>
+<tr><th></th><th>模块</th><th>内容</th><th>说明</th></tr>
+<tr><td><img src="images/image_249.jpeg" alt="173be81cccfaf2c42d5cc2db6e8df057" title="173be81cccfaf2c42d5cc2db6e8df057"></td><td>顶部导航区</td><td>标题+筛选栏</td><td>标题：居中显示 “目标列表”，搭配 播放器 图标， 视频 明确页面核心功能 ，右侧有 “导出” 按钮（可导出数据） 筛选栏：含 “全部、业务目标、品牌目标、商品目标” 标签，“全部” 为当前选中状态，用于切换不同类型目标视图；</td></tr>
+<tr><td><img src="images/image_002.jpeg" alt="QQ图片20250818202945" title="QQ图片20250818202945"> !<img src="images/image_013.jpeg" alt="16" title="16"> !<img src="images/image_024.jpeg" alt="25" title="25"> <img src="images/image_035.jpeg" alt="QQ图片20250818202941" title="QQ图片20250818202941"></td><td>目标维度切换区</td><td>每个维度对应的目标名称选择的内容是不一样的，选择目标状态是一样的</td><td>下一行就支持筛选条件，筛选条件有选择目标和选择目标状态，点击选择目标弹出选择窗口，弹窗支持选择多个目标，点击选择目标状态则弹出窗口，窗口内容包括全部，未开启，进行中，已结束，已终止选项（单选），选好条件就自动刷新，筛选按钮支持按部门，目标指标和排序方式进行筛选。在筛选窗口选好条件后点击确定会将自己选择的条件</td></tr>
+<tr><td><img src="images/image_046.jpeg" alt="QQ图片20250818203457" title="QQ图片20250818203457"></td><td>条件筛选区</td><td>点击后出现下拉框，可进行不同条件的筛选</td><td>包括四个选项：部门，目标进展状态，目标指标，排序方式</td></tr>
+<tr><td><img src="images/image_057.png" alt="c4fc3440fa55fcc461f336870d4544bd_0" title="c4fc3440fa55fcc461f336870d4544bd_0"> !<img src="images/image_068.png" alt="2" title="2"></td><td>全部-筛选条件-选择部门 业务目标-筛选条件-选择部门 品牌目标-筛选条件-选择部门 商品目标-筛选条件-选择部门</td><td>不同维度点击筛选的部门进行内容的选择是不一样的</td><td>点击后展示出多个部门的内容，可以多选部门，点击确定后，在筛选弹窗出现对应的部门信息，全部这个维度的页面数据是整合后面几个维度的所有数据之和，后面不同维度的筛选条件内容是四个选项（部门，目标进展状态，目标指标，排序方式）是一致的</td></tr>
+<tr><td><img src="images/image_079.jpeg" alt="5d89939c76833c6fe4df139e60d28b05" title="5d89939c76833c6fe4df139e60d28b05"></td><td>筛选条件-目标进展</td><td>点击筛选的部门进行内容的选择</td><td>展示出三个目标进展状态的选项（单选），选项有全部，进展缓慢，进展正常，同样的点击后在筛选弹窗出现对应的目标进展状态信息</td></tr>
+<tr><td>!<img src="images/image_090.jpeg" alt="3" title="3"></td><td>筛选条件-目标指标</td><td>点击筛选的部门进行指标的选择</td><td>里面包含多个指标选项：全部，订单金额，净销售额，销售已结金额，动销客户数，商品销售数量，商品净销售数量，销售数量（不含赠品），净销售数量（不含赠品），销售金额，客户回款金额，拜访客户数，只能单选</td></tr>
+<tr><td>!<img src="images/image_101.jpeg" alt="4" title="4"></td><td>筛选条件-排序</td><td>对筛选出的数据进行选择排序，输出排序结果</td><td>支持多种排序方式的选择： 结束时间 近-远 开始时间 近-远 完成率 高-低 完成率 低-高</td></tr>
+<tr><td>!<img src="images/image_113.png" alt="5" title="5"> !<img src="images/image_124.png" alt="27" title="27"></td><td>优先级问题，与清除数据</td><td>一级筛选栏的优先级大于二级搜索栏的优先级，支持筛选条件的删除</td><td>即我切换维度后，先前的筛选条件会自动被覆盖，不会对我的新维度产生影响，比如说我在业务目标设置了筛选条件后，我点击品牌目标，则我设计的筛选条件失效，需要重新选择条件，但是我返回原维度的时候，筛选条会保留着。同时可以批量删除不同的条件，每删除一些条件都会自动的刷新一下数据</td></tr>
+<tr><td>!<img src="images/image_135.png" alt="29" title="29"></td><td>目标看板区-销售金额</td><td>目标统计并显示进度，具体的指标有（目标，已完成，差额），有部门表现和看员工表现按钮</td><td>点击查看部门表现，点击后进入部门目标明细界面、点击员工表现进入员工目标明细界面</td></tr>
+<tr><td>!<img src="images/image_146.png" alt="844" title="844"></td><td>目标看板区-目标配置</td><td>目标统计并显示进度，具体的指标有（目标，已完成，差额），有修改目标按钮</td><td>点击 “修改目标” 弹出配置窗口，调整目标值（如市场变化需调高 / 调低） 注意：仅管理员可操作，避免随意修改</td></tr>
+</table>
+</div>
+<ul><li>员工动态</li></ul>
+<br>
+<div class="table-container">
+<table>
+<tr><th></th><th>模块</th><th>内容</th><th>说明</th></tr>
+<tr><td>!<img src="images/image_157.jpeg" alt="36" title="36"></td><td>结构逻辑</td><td>按时间倒序，以 “业务员 + 业务类型 + 业务数据 + 时间戳” 为维度，呈现三维业务记录</td><td>遵循 “时间轴 + 业务员 + 业务类型” 架构，便于按时间追溯、识别业务员动作及关联业务详情</td></tr>
+<tr><th>↑ 同上</th><th>核心元素-业务员标识 核心元素 - 业务类型 核心元素 - 业务数据 核心元素 - 时间戳</th><th>左侧圆形头像（如 “天赐”“小平” ） 标题区标注 “新开收款单 / 销售订单” 详情区包含金额、单号、SKU、客户等，如 “金额 ¥-520”“订单号 XD25081800002” 详情区底部标注操作时间，如 “2025-08-18 17:01:18”</th><th>区分不同业务员，快速识别业务动作归属主体 区分订单创造（销售）与资金回收（收款）业务类型，明确业务动作性质 记录业务核心信息，支持穿透关联 “业务→商品→客户” 数据，助力经营影响分析 记录业务发生时刻，可用于分析业务员工作时段分布，辅助管理决策</th></tr>
+<tr><td>主界面的顶部： !<img src="images/image_168.png" alt="03" title="03"></td><td>异常预警逻辑</td><td>负收款（如金额 - 520 元 ）标红、重复订单号（如 XD25081800002 多次出现 ）标黄、非工作时间操作标灰</td><td>通过颜色标记，快速识别异常业务（负收款、重复订单 ）与非常规操作时段，及时预警</td></tr>
+</table>
+</div>
+<ul><li>综合日报和综合月报</li></ul>
+<br>
+<div class="table-container">
+<table>
+<tr><th></th><th>模块</th><th>内容</th><th>说明</th></tr>
+<tr><th></th><th>综合日报和综合月报</th><th>本日、本月、上月</th><th>日期范围不同，功能一样</th></tr>
+<tr><td><img src="images/image_179.jpeg" alt="003e711a2596363f5fc3b48cb0774dc1" title="003e711a2596363f5fc3b48cb0774dc1"> <img src="images/image_180.jpeg" alt="b612b96a83f7e85f7442a2a84c7d74fe" title="b612b96a83f7e85f7442a2a84c7d74fe"> <img src="images/image_181.jpeg" alt="1b7e953de6274fcc6a3d089ec366aaa7" title="1b7e953de6274fcc6a3d089ec366aaa7"> <img src="images/image_182.jpeg" alt="befba11c38f7c63dd42d6f189b451082" title="befba11c38f7c63dd42d6f189b451082"> <img src="images/image_184.jpeg" alt="befba11c38f7c63dd42d6f189b4510821" title="befba11c38f7c63dd42d6f189b4510821"> <img src="images/image_185.jpeg" alt="52b48ba88b0f2212fb8c06c65b31c3db" title="52b48ba88b0f2212fb8c06c65b31c3db"></td><td>经营风险</td><td>显示经营风险数据 1、目标进度，点击后进入目标列表 2、 负利润客户，点击后进入负利润客户列表 3、 未结清客户，点击后进入单据应收列表</td><td></td></tr>
+<tr><th>↑ 同上</th><th>业务数据（简报模式）</th><th>1、净销售额 <a href="#indicator-38">38</a> ，点击跳转业务变化分析 2、 客户利润 <a href="#indicator-49">49</a> ，进入客户费利列表 3、 铺货客户 <a href="#indicator-70">70</a> 、铺货品牌、铺货商品 <a href="#indicator-63">63</a> ，进入铺市分析 4、 回款金额 <a href="#indicator-32">32</a> ，进入客户回款榜、销售已结榜 5、 拜访客户 <a href="#indicator-2">2</a> <a href="#indicator-3">3</a> ，进入业绩变化分析 6、 新增客户分析，进入客户列表</th><th>细节:首先是经营风险和业务数据都支持语音播报，当点击业务数据在不同段铺货数据时，跳转到的铺市页面刚好是对应的维度，比如点击客户铺货数时，就会跳转到铺市分析的对应维度----客户 ， 同时每个业务数据行都有环比率 <a href="#indicator-35">35</a> 和同比率 <a href="#indicator-97">97</a></th></tr>
+<tr><th>↑ 同上</th><th>业务数据（明细模式）</th><th>都有风险，客户，订单，资金维度，但是综合日报比综合月报多了一个维度商品，客户维护包含新增客户数 <a href="#indicator-112">112</a> 和拜访客户数 <a href="#indicator-2">2</a> ，订单交易包含净销售额 <a href="#indicator-38">38</a> ，客户利润 <a href="#indicator-49">49</a> ，动销品牌数 <a href="#indicator-15">15</a> ，动销商品数 （ 未查到对应指标 ） ，资金情况包括应收金额 <a href="#indicator-130">130</a> 和回款金额 <a href="#indicator-32">32</a></th><th>在客户维护区，综合月报比综合日报多了两个指标，一个是合作客户数 <a href="#indicator-33">33</a> ，一个是动销客户数 <a href="#indicator-16">16</a> ，综合日报多的维度----商品库存包括在售商品数 <a href="#indicator-145">145</a> 和库存成本 <a href="#indicator-55">55</a> 内容。 点击合作客户数跳转到客户列表的有效客户数 <a href="#indicator-137">137</a> 维度界面，点击动销客户数 <a href="#indicator-16">16</a> 跳转到业绩分析变化表（即业绩分析变化表按客户分析查询的结果显示）。点击新增客户数 <a href="#indicator-112">112</a> 跳转到客户列表的新增客户数维度界面。 在订单交易区，点击净销售额 <a href="#indicator-38">38</a> 跳转到商品销售/退货汇总表，点击客户利润 <a href="#indicator-49">49</a> 进入客户费利列表界面，点击动销品牌数 <a href="#indicator-15">15</a> 进入业绩分析变化表（即业绩分析变化表按品牌分析查询的结果显示），点击动销商品数进入业绩分析变化表（即业绩分析变化表按商品分析查询的结果显示）。点击综合日报的在售商品数 <a href="#indicator-145">145</a> 进入商品库存界面，点击库存成本 <a href="#indicator-55">55</a> 进入商品库存界面，最后综合日报的资金情况图综合月报有些不同，综合日报没有跳转链接，综合月报有跳转链接，点击应收金额 <a href="#indicator-130">130</a> 跳转到单据应收列表，点击回款金额 <a href="#indicator-32">32</a> 进入客户回款榜界面。</th></tr>
+<tr><th>↑ 同上</th><th>趋势图按钮</th><th>点击查看对应的数据变化趋势</th><th>综合日报和综合月报都有净销售额 <a href="#indicator-38">38</a> 与客户利润 <a href="#indicator-49">49</a> 按钮 ， 但不同的是， 综合月报的动销客户数 <a href="#indicator-16">16</a> ，拜访客户数 <a href="#indicator-2">2</a> ，应收金额 <a href="#indicator-130">130</a> ，回款金额 <a href="#indicator-32">32</a> 也支持查看趋势图</th></tr>
+</table>
+</div>
+<p>指标说明：</p>
+<p>有效目标个数 ： <a href="#indicator-134">134</a> ， 已完成目标数 ： <a href="#indicator-135">135</a> ， 未完成目标数： <a href="#indicator-109">109</a> ， 净销售额（元）： <a href="#indicator-38">38</a> ， 客户利润： <a href="#indicator-49">49</a> ， 铺货客户数： <a href="#indicator-70">70</a> ， 铺货商品数： <a href="#indicator-63">63</a> ， 应收金额: <a href="#indicator-130">130</a> ， 回款金额： <a href="#indicator-32">32</a> ， 拜访客户数： <a href="#indicator-2">2</a> ， 新增客户数： <a href="#indicator-112">112</a> ， 同比率 ： <a href="#indicator-97">97</a> ， 环比率： <a href="#indicator-35">35</a></p>
+<ul><li>员工业绩汇总</li></ul>
+<br>
+<div class="table-container">
+<table>
+<tr><th></th><th>模块</th><th>内容</th><th>说明</th></tr>
+<tr><td>!<img src="images/image_186.png" alt="02" title="02"> !<img src="images/image_187.png" alt="00" title="00"></td><td>顶部设计栏左侧时间选择，右侧筛选条件</td><td>点击时间选择可进行时间日期的选择，点击筛选可选择筛选的条件</td><td>日期选择器：限定分析周期，便于查看特定时段员工业绩 筛选按钮：点击后出现下拉框，下拉款的内容有：客户，片区，渠道，品牌，商品，员工，分类这几个选项供选择。</td></tr>
+<tr><td>!<img src="images/image_188.jpeg" alt="121" title="121"> !<img src="images/image_189.jpeg" alt="118" title="118"> !<img src="images/image_190.jpeg" alt="115" title="115"> !<img src="images/image_191.jpeg" alt="114" title="114"> !<img src="images/image_192.jpeg" alt="116" title="116"> !<img src="images/image_193.jpeg" alt="117" title="117"> !<img src="images/image_195.jpeg" alt="112" title="112"></td><td>筛选条件-不同条件</td><td>点击不同的选项弹出不同的窗口，可进行选择不同的内容</td><td>点击选择客户，片区，渠道，品牌，商品，员工，分类选项，从下向上弹出弹窗，里面有不同的客户数据供选择，可多选，同时有搜索栏，支持搜索弹窗里面包含的数据。 点击选择片区选项，有个细节需要注意，就是片区里面会有多级列表的展开，即广西-柳州-张凯这种层级的展开，当我们点击一级列表如广西，则他的子列表将全部被选中，同理，点击二级列表时，它的子列表也会被全部的选中。 同时当我们选择好了对应选项的条件时，对应选择的弹出会显示选择的数量： !<img src="images/image_196.png" alt="744" title="744"> 当所有的条件都选好时，出现的确认按钮和筛选按钮旁边出现所有的条件之和： !<img src="images/image_197.png" alt="025" title="025"> 选择好的条件将会展现在日期选择器的下一行，与目标管理界面的效果相一致，同时可以批量删除不同的条件，每删除一些条件都会自动的刷新一下数据 !<img src="images/image_198.jpeg" alt="212" title="212"></td></tr>
+<tr><td><img src="images/image_199.jpeg" alt="ec8bd74cafb35c51c79f287ab2508e2a1" title="ec8bd74cafb35c51c79f287ab2508e2a1"> <img src="images/image_200.jpeg" alt="ec0bfa999c387a89d721d4a8a9c04e73" title="ec0bfa999c387a89d721d4a8a9c04e73"></td><td>数据表呈现</td><td>包含多个 字段的内容信息，员工名称、订单金额 (元) <a href="#indicator-13">13</a> 、订单单数 <a href="#indicator-26">26</a> 、订单客户数（没有指标）、订单商品数（没有指标）、订单商品数量 <a href="#indicator-25">25</a> 、销售金额 (元) <a href="#indicator-111">111</a> 、销售单数（没有指标）、退货金额 (元) <a href="#indicator-85">85</a> 、退货订单数量 <a href="#indicator-88">88</a> 、金额退货率 <a href="#indicator-37">37</a> 、净销售额(元) <a href="#indicator-38">38</a> 、赠品成本 (元) <a href="#indicator-146">146</a> 、销售毛利 (元) <a href="#indicator-121">121</a> 、毛利率 (%) <a href="#indicator-62">62</a> 、拜访客户数 <a href="#indicator-2">2</a> 、铺货客户数 <a href="#indicator-70">70</a> 、成交客单价 <a href="#indicator-8">8</a> 、退货客户数 <a href="#indicator-90">90</a> 、铺货商品数 <a href="#indicator-63">63</a> 、退货商品数 <a href="#indicator-89">89</a> 、销售商品数量（没有指标）、退货商品数量 <a href="#indicator-89">89</a></td><td>作为数据列标题，明确每列数据对应的业绩指标含义，涵盖订单、销售、退货等业务环节的关键统计项 ， 并且都支持排序功能，有一个细节需要注意的是：第一列的数据是固定不动的，即只能滑动其他列的数据 <img src="images/image_201.jpeg" alt="EC8BD74CAFB35C51C79F287AB2508E2A" title="EC8BD74CAFB35C51C79F287AB2508E2A"> 底部有总计行，用来统计每个字段的行数据之和</td></tr>
+<tr><td><img src="images/image_202.jpeg" alt="7CD5223A49D1FD1EBB6768CD37B0E949" title="7CD5223A49D1FD1EBB6768CD37B0E949"></td><td>数据表筛选</td><td>指标展示类型：按订单、按结算、所有（当前选 “所有”）</td><td>切换业绩数据的展示维度 ， 点击按订单的时候，筛选新的数据，此时的数据表的字段的数量会变化（员工名称、订单金额 (元) <a href="#indicator-13">13</a> 、订单单数 <a href="#indicator-26">26</a> 、订单客户数（没有指标）、订单商品数（没有指标）、订单商品数量 <a href="#indicator-25">25</a> 、拜访客户数 <a href="#indicator-2">2</a> ），同时筛选按钮的内容也会变成按订单 <img src="images/image_203.jpeg" alt="BF5A900B860E4CA91B3D101C344150F8" title="BF5A900B860E4CA91B3D101C344150F8"> 点击按结算的时候，筛选新的数据，此时的数据表的字段的数量会变化（员工名称、销售金额 (元) <a href="#indicator-111">111</a> 、销售单数（没有指标）、退货金额 (元) <a href="#indicator-85">85</a> 、退货订单数量 <a href="#indicator-88">88</a> 、金额退货率 <a href="#indicator-37">37</a> 、净销售额(元) <a href="#indicator-38">38</a> 、赠品成本 (元) <a href="#indicator-146">146</a> 、销售毛利 (元) <a href="#indicator-121">121</a> 、毛利率 (%) <a href="#indicator-62">62</a> 、铺货客户数 <a href="#indicator-70">70</a> 、成交客单价 <a href="#indicator-8">8</a> 、退货客户数 <a href="#indicator-90">90</a> 、铺货商品数 <a href="#indicator-63">63</a> 、退货商品数 <a href="#indicator-89">89</a> 、销售商品数量（没有指标）、退货商品数量 <a href="#indicator-89">89</a> ），同时筛选按钮的内容也会变成按结算 <img src="images/image_204.jpeg" alt="A8571C3DB2FCFE72119B337B69252C8A" title="A8571C3DB2FCFE72119B337B69252C8A"></td></tr>
+<tr><td><img src="images/image_206.png" alt="A" title="A"> <img src="images/image_207.png" alt="b" title="b"></td><td>字段跳转页面功能</td><td>点击某些特定的字段会跳转到对应的界面展示</td><td>点击员工名称的其中一个员工跳转到这个员工的数据分析界面，有个细节需要注意，这个跳转的时候会将原界面对应的时间带到新界面 <img src="images/image_208.png" alt="c" title="c"> <img src="images/image_209.jpeg" alt="d" title="d"> 点击某个员工的订单金额，销售金额，退货金额，铺货客户数，铺货商品数时进入该员工业绩分析变化界面</td></tr>
+</table>
+</div>
+<ul><li>客户销退汇总</li></ul>
+<br>
+<div class="table-container">
+<table>
+<tr><th></th><th>模块</th><th>内容</th><th>说明</th></tr>
+<tr><td><img src="images/image_210.jpeg" alt="19145bb28b29958a5d7cf84bb7a5e1a7_720" title="19145bb28b29958a5d7cf84bb7a5e1a7_720"></td><td>界面结构</td><td>内容与员工业绩汇总表一样</td><td>唯一不同点是第一列的数据不是员工名称，而是改成了客户名称，而且点击客户名称的某个选项时会跳转到单客分析界面，其余的基本一致，有个bug反馈一下，就是员工业绩汇总表的订单商品数与订单商品数量是啥关系？？</td></tr>
+</table>
+</div>
+<ul><li>全部</li></ul>
+<br>
+<div class="table-container">
+<table>
+<tr><th></th><th>模块</th><th>内容</th><th>说明</th></tr>
+<tr><td>!<img src="images/image_211.png" alt="36" title="36"> <img src="images/image_212.jpeg" alt="eb46fd7715e4ec6e3ea7f6f70bd54cd5" title="eb46fd7715e4ec6e3ea7f6f70bd54cd5"> <img src="images/image_213.jpeg" alt="105135a66a885ee1b7f08bd8e7766d24" title="105135a66a885ee1b7f08bd8e7766d24"> <img src="images/image_214.jpeg" alt="07aeb0e348001873faa3b6720ff7e15e_720" title="07aeb0e348001873faa3b6720ff7e15e_720"></td><td>页面标题 编辑功能 首页应用（8/9） 综合类应用 员工类应用 客户类应用 商品类应用 资金类应用 编辑模式</td><td>快捷访问 编辑（右上角） 员工月报、综合月报、电视大屏、目标管理、员工动态、综合日报、员工业绩汇总、客户销退汇总 核心业务指标、智慧拓店、电视大屏、目标管理、综合月报、综合日报、单据动态、业绩变化分析、镇市分析、市场热销、利润计算器 员工月报、员工日报、员工整体分析、单员工分析、员工业绩汇总、拜访分析、员工动态、员工利润 客户整体分析、客户销退汇总、单据应收、负利润客户、未辖市客户、客户回款、客户费利 商品整体分析、商品库存、商品销退汇总、商品利润、未辖市商品、商品铺市、品牌销退汇总、品牌利润、商品条码明细、品牌条码明细 资金整体分析、客户应收余额、员工回款探查 “-” 按钮（移除应用）、“+” 按钮（添加应用）、“长按拖动排序”</td><td>主界面的全部功能 标识当前页面为快捷访问入口，可快速找到常用功能 点击可进入编辑模式，对快捷访问的应用进行增删、排序等操作 展示已添加到首页快捷访问的应用，共 8 个（总数 9 个 ），覆盖员工、业务、客户等基础数据查看场景 围绕业务运营，提供指标查看、拓店辅助、数据大屏、业绩分析、市场洞察、利润测算等功能，助力业务综合管理 聚焦员工维度，从日常报数、整体-个体分析、业绩汇总、拜访追踪到利润核算，全面呈现员工业务表现 针对客户管理，涵盖客户全貌分析、销退与应收追踪、异常客户识别、回款及费用利润管理，把控客户业务流程 围绕商品开展，涉及商品分析、库存 - 销退 - 利润管理，以及铺市、条码明细等商品全生命周期数据查看 专注资金板块，提供资金全局分析、客户应收及员工回款追踪功能，保障资金流管理 编辑状态下，“-” 可将应用从首页应用移除；“+” 能把综合、员工、客户、商品等类别的应用添加到首页；长按应用可拖动调整在首页的显示顺序</td></tr>
+</table>
+</div>
+<p><img src="images/image_215.png" alt="exported_image" title="exported_image"></p>
+<ul><li>快捷访问</li></ul>
+<ul><li>综合</li></ul>
+<ul><li>核心业务指标</li></ul>
+<br>
+<div class="table-container">
+<table>
+<tr><th></th><th>模块</th><th>内容</th><th>说明</th></tr>
+<tr><td><img src="images/image_217.jpeg" alt="6db9735cd4c107fbf2f16a6dd41e1881" title="6db9735cd4c107fbf2f16a6dd41e1881"> <img src="images/image_218.jpeg" alt="fd85350f895b7f7be5c0459527ca600c" title="fd85350f895b7f7be5c0459527ca600c"> <img src="images/image_219.jpeg" alt="ee7342be146c8d7b7227b656790a256f" title="ee7342be146c8d7b7227b656790a256f"> <img src="images/image_220.jpeg" alt="53e074b2e08ed511f502135bb955fc9b" title="53e074b2e08ed511f502135bb955fc9b"></td><td>顶部通用模块</td><td>标题栏 时间筛选 本月、上月 报告信息 ： 核心业务指标报告、2025.08.18</td><td>核心业务指标 页面功能定位，明确是业务指标汇总报告 切换数据统计周期，当前选中 “本月” 展示报告名称与更新时间，说明数据截止或生成时间</td></tr>
+<tr><th>↑ 同上</th><th>标签导航模块 ： 标签栏</th><th>（切换指标分类 ） 摘要、投资效率、销售效率、仓配效率</th><th>切换不同业务指标视图，点击后加载对应分类数据</th></tr>
+<tr><th>↑ 同上</th><th>内容展示模块（不同标签下的差异）</th><th>「摘要」标签页 ： 子标题 ---- 结论 对比维度 ： 自身表现、优秀同行、同行中位数 2. 「投资效率 / 销售效率 / 仓配效率」</th><th>定位数据解读板块 预设数据对比方向，用于分析企业在行业中的竞争力（当前无数据） 插画 + “暂无数据，请稍后再试～”需等待系统更新或数据录入</th></tr>
+</table>
+</div>
+<ul><li>智慧拓店</li></ul>
+<br>
+<div class="table-container">
+<table>
+<tr><th></th><th>模块</th><th>内容</th><th>说明</th></tr>
+<tr><td><img src="images/image_221.jpeg" alt="7bff3e218a64660e017f2c6cdfa0efbb" title="7bff3e218a64660e017f2c6cdfa0efbb"></td><td>顶部通用模块</td><td>标题栏 --- 智慧拓店 筛选条件 --当前定位、北京市、全部、食杂店</td><td>功能定位，明确是门店拓展相关工具 预设筛选维度（位置、门店类型等），默认加载对应条件数据</td></tr>
+<tr><td><img src="images/image_222.jpeg" alt="4eb18e589d61d3f80367af5d5b49c893" title="4eb18e589d61d3f80367af5d5b49c893"> <img src="images/image_223.jpeg" alt="f983d1d22b2dd64900c7d212e3174d6d" title="f983d1d22b2dd64900c7d212e3174d6d"></td><td>筛选器模块（多维度筛选）</td><td>「选择区县」筛选 标题 -- 选择区县 选项 -- 全部、东城区… 延庆区 操作 --- 按钮清除、确定 选择 渠道 筛选 标题 --- 选择 渠道 选项 --食杂店、餐饮… 大卖场 操作按钮 -- 清除、确定</td><td>筛选维度：地理位置（区县） 覆盖北京全部区县，“全部” 为默认选中状态 清除已选条件 / 确认筛选，触发地图 & 列表数据更新 筛选维度：门店 渠道 区分门店 渠道 ，“ 食杂店 ” 为默认选中状态 清除 / 确认筛选，更新门店列表数据</td></tr>
+<tr><td><img src="images/image_221.jpeg" alt="7bff3e218a64660e017f2c6cdfa0efbb" title="7bff3e218a64660e017f2c6cdfa0efbb"> <img src="images/image_224.jpeg" alt="c5d3ad3a47c3fcdc3f7ef5a8427641b9" title="c5d3ad3a47c3fcdc3f7ef5a8427641b9"></td><td>内容展示模块</td><td>「地图视图」 地图标注 --各区县 “约 XX 米未控门店” 数据统计 --门店覆盖度 0%、未控门店约 1868、高价值门店 0 「门店列表视图」 列表项 --门店名称、地址、电话等 操作按钮 --创建拜访任务、添加到我的客户</td><td>可视化呈现门店分布，标注未开发门店的地理位置、数量趋势 汇总筛选后的数据，辅助判断市场空白与潜力 点击查看门店清单进入门店列表视图，顶部的维度稍微有些不同，展示食杂店类门店的详细信息，支持多个选择 对接业务动作，便于后续跟进（如拓店拜访、客户管理） 点击全部门店是出现弹窗 <img src="images/image_225.jpeg" alt="e71e931ea5f70d477f4a68dfc799a4ea" title="e71e931ea5f70d477f4a68dfc799a4ea"></td></tr>
+</table>
+</div>
+<ul><li>电视大屏</li></ul>
+<ul><li>目标管理</li></ul>
+<ul><li>前面已说明具体界面</li></ul>
+<ul><li>综合月报</li></ul>
+<ul><li>前面已说明具体界面</li></ul>
+<ul><li>综合日报</li></ul>
+<ul><li>前面已说明具体界面</li></ul>
+<ul><li>单据动态</li></ul>
+<br>
+<div class="table-container">
+<table>
+<tr><th></th><th>模块</th><th>内容</th><th>说明</th></tr>
+<tr><td>!<img src="images/image_226.png" alt="0" title="0"></td><td>搜索栏</td><td>“输入商品名称 / 业务员 / 门店名称” 搜索框</td><td>支持多维度精准查询，快速找到关联单据，提升信息检索效率</td></tr>
+<tr><td>!<img src="images/image_228.png" alt="30" title="30"></td><td>功能导航</td><td>顶部 “全部、拜访、访销订单、访销退货、车销订单、车销退货” 标签</td><td>按业务类型分类筛选，快速定位特定流程单据，减少信息干扰</td></tr>
+<tr><td><img src="images/image_229.jpeg" alt="EA14C7A73EFE5B19C4AD6471277374D4" title="EA14C7A73EFE5B19C4AD6471277374D4"></td><td>全部 数据呈现 - 单据维度</td><td>按时间倒序列出单据，包含业务员、业务类型、客户、金额、时间等信息</td><td>以单据为单位聚合数据，清晰呈现 “谁、何时、对哪个客户、做了什么业务” ， 即后面维度的所有数据汇总，有一个点是需要注意的，只有拜访维度的数据是没有详情按钮的，只有微信问情况按钮，点击唤起微信？？（应该是类似微信朋友聊天）</td></tr>
+<tr><td><img src="images/image_229.jpeg" alt="EA14C7A73EFE5B19C4AD6471277374D4" title="EA14C7A73EFE5B19C4AD6471277374D4"></td><td>数据穿透</td><td>单据 “详情” 按钮→跳转订单详情页（含商品明细、订单编号 ， 商品名称，单价，以及数量  ）； <img src="images/image_230.jpeg" alt="A" title="A"> 在订单详情界面点击解读分析  按钮→触发业务沟通（列出单据，包含业务员、业务类型、客户、金额、时间等信息） ， 感觉就是单独的一个界面单独呈现这个数据 <img src="images/image_231.jpeg" alt="B" title="B"></td><td>实现 “单据→业务详情→沟通闭环”，定位业务问题根源</td></tr>
+<tr><td><img src="images/image_232.jpeg" alt="b17457047a0f36f81b00abfe6999ddeb" title="b17457047a0f36f81b00abfe6999ddeb"></td><td>业务类型 - 拜访</td><td>包含拜访时间、拜访客户、拜访 地点 、 在店时间 等信息</td><td>记录业务员与客户的沟通互动情况，评估客户维护效果和业务员工作积极性 ， 点击 有微信问情况按钮，点击唤起微信？？（应该是类似微信朋友聊天）</td></tr>
+<tr><td><img src="images/image_233.jpeg" alt="464c3a6cae93a33851710c601401dadb" title="464c3a6cae93a33851710c601401dadb"></td><td>业务类型 - 访销订单</td><td>与全部数据维度的展示一样，内容布局一致</td><td>单据 “详情” 按钮→跳转订单详情页（含商品明细、订单编号 ， 商品名称，单价，以及数量 ）； 与数据穿透模块结构一致</td></tr>
+<tr><td><img src="images/image_234.jpeg" alt="0ceee69eecaed906b2b45b7cb44be24f" title="0ceee69eecaed906b2b45b7cb44be24f"></td><td>业务类型 - 访销退货</td><td>与全部数据维度的展示一样，内容布局一致，唯一不同的就是维度标签不同</td><td>反映访销业务中的商品退回情况，便于分析退货原因（如质量问题、滞销等）并采取应对措施 ， 与数据穿透模块结构一致</td></tr>
+<tr><td><img src="images/image_235.jpeg" alt="e67bbda8bee2bdeb4b9f4355b9881022" title="e67bbda8bee2bdeb4b9f4355b9881022"></td><td>业务类型 - 车销订单</td><td>与全部数据维度的展示一样，内容布局一致,唯一不同的就是维度标签不同</td><td>记录流动销售业务的交易情况，可用于分析车辆销售效率和不同区域的销售潜力 ， 与数据穿透模块结构一致</td></tr>
+<tr><td><img src="images/image_236.jpeg" alt="93d9a39849ff6cbf0344e46043cc489e" title="93d9a39849ff6cbf0344e46043cc489e"></td><td>业务类型 - 车销退货</td><td>包含退货单号、退货车辆、退货客户、退货商品、退货数量、退货金额、退货原因等</td><td>体现车销业务中的退货情况，帮助追溯退货责任和优化车销商品结构 ， 与数据穿透模块结构一致</td></tr>
+</table>
+</div>
+<ul><li>业绩变化分析</li></ul>
+<br>
+<div class="table-container">
+<table>
+<tr><th></th><th>模块</th><th>内容</th><th>说明</th></tr>
+</table>
+</div>
+<ul><li>铺 市分析</li></ul>
+<ul><li>市场热销</li></ul>
+<ul><li>利润计算器</li></ul>
+<ul><li>员工</li></ul>
+<ul><li>员工月报</li></ul>
+<ul><li>员工日报</li></ul>
+<ul><li>员工整体分析</li></ul>
+<ul><li>单员工分析</li></ul>
+<ul><li>员工业绩汇总</li></ul>
+<ul><li>拜访分析</li></ul>
+<ul><li>员工动态</li></ul>
+<ul><li>员工利润</li></ul>
+<ul><li>客户</li></ul>
+<ul><li>客户整体分析</li></ul>
+<ul><li>客户销退汇总</li></ul>
+<ul><li>单据应收</li></ul>
+<ul><li>负利润客户</li></ul>
+<ul><li>未辖市客户</li></ul>
+<ul><li>客户回款</li></ul>
+<ul><li>客户费利</li></ul>
+<ul><li>商品</li></ul>
+<ul><li>商 品整体分析</li></ul>
+<ul><li>商品库存</li></ul>
+<ul><li>商品销退汇总</li></ul>
+<ul><li>商品利润</li></ul>
+<ul><li>未辖市商品</li></ul>
+<ul><li>商品铺市</li></ul>
+<ul><li>品牌销退汇总</li></ul>
+<ul><li>品牌利润</li></ul>
+<ul><li>商品条码明细</li></ul>
+<ul><li>品牌条码明细</li></ul>
+<ul><li>资金</li></ul>
+<ul><li>资金整体分析</li></ul>
+<ul><li>客户应收余额</li></ul>
+<ul><li>员工回款 探查</li></ul>
+<ul><li>共用部件</li></ul>
+<ul><li>日期筛选</li></ul>
+<br>
+<div class="table-container">
+<table>
+<tr><th></th><th>模块</th><th>内容</th><th>说明</th></tr>
+<tr><td>!<img src="images/image_186.png" alt="02" title="02"> <img src="images/image_237.jpeg" alt="86aa50bb444b83deae1477d6d3b7dd23" title="86aa50bb444b83deae1477d6d3b7dd23"> <img src="images/image_239.jpeg" alt="8cb5989c621cf4efa2cee74f4f756d48" title="8cb5989c621cf4efa2cee74f4f756d48"> <img src="images/image_240.jpeg" alt="16CE28CD2020B6666CB58F6260D0B421" title="16CE28CD2020B6666CB58F6260D0B421"> <img src="images/image_241.jpeg" alt="c93369de856ae9155fb72004fe28ce69" title="c93369de856ae9155fb72004fe28ce69"> <img src="images/image_242.jpeg" alt="1b892af54d7ba5f7dfb8fae80365df71" title="1b892af54d7ba5f7dfb8fae80365df71"> <img src="images/image_243.jpeg" alt="6acaf19d1a8f6a2c73639422511841df" title="6acaf19d1a8f6a2c73639422511841df"> !<img src="images/image_244.jpeg" alt="19" title="19"> <img src="images/image_245.jpeg" alt="0d0df235ec506404b58eb412f16f5e31" title="0d0df235ec506404b58eb412f16f5e31"></td><td>日期快速查询条件</td><td>一般位于左上角，也有部分界面出现两个日期选择器， 根据日期范围汇总数据</td><td>支持不同的时间段选择 ， 使用日期选择器的页面有员工月报，员工业绩汇总表，客户销售/退货汇总表，业绩变化分析，铺市分析，员工日报的员工数据分析，员工整体分析，单员工分析的数据分析，拜访分析，员工利润分析变化，客户整体分析，单据应收列表，负利润客户列表，未铺市客户列表，客户回款，客户费利，商品整体分析，商品销售/退货汇总表，商品利润，未铺货商品列表，商品铺市，品牌销售/退货汇总表，品牌利润明细，员工回款探查</td></tr>
+</table>
+</div>
+<ul><li>完成筛选条件后出现的筛选条件区</li></ul>
+<br>
+<div class="table-container">
+<table>
+<tr><th></th><th>模块</th><th>内容</th><th>说明</th></tr>
+<tr><td>!<img src="images/image_124.png" alt="27" title="27"> <img src="images/image_237.jpeg" alt="86aa50bb444b83deae1477d6d3b7dd23" title="86aa50bb444b83deae1477d6d3b7dd23"> <img src="images/image_239.jpeg" alt="8cb5989c621cf4efa2cee74f4f756d48" title="8cb5989c621cf4efa2cee74f4f756d48"> <img src="images/image_240.jpeg" alt="16CE28CD2020B6666CB58F6260D0B421" title="16CE28CD2020B6666CB58F6260D0B421"> <img src="images/image_241.jpeg" alt="c93369de856ae9155fb72004fe28ce69" title="c93369de856ae9155fb72004fe28ce69"> <img src="images/image_242.jpeg" alt="1b892af54d7ba5f7dfb8fae80365df71" title="1b892af54d7ba5f7dfb8fae80365df71"> <img src="images/image_243.jpeg" alt="6acaf19d1a8f6a2c73639422511841df" title="6acaf19d1a8f6a2c73639422511841df"> !<img src="images/image_244.jpeg" alt="19" title="19"> <img src="images/image_246.jpeg" alt="a02717a7cb9386a8f8ee0387d177c8f1" title="a02717a7cb9386a8f8ee0387d177c8f1"> <img src="images/image_245.jpeg" alt="0d0df235ec506404b58eb412f16f5e31" title="0d0df235ec506404b58eb412f16f5e31"> <img src="images/image_245.jpeg" alt="0d0df235ec506404b58eb412f16f5e31" title="0d0df235ec506404b58eb412f16f5e31"></td><td>筛选条件的删除区</td><td>支持筛选条件的删除</td><td>选好对应的筛选条件后，条件展现在上面，同时筛选按钮累计筛选条件的个数， 可以批量删除不同的条件，每删除一些条件都会自动的刷新一下数据 ， 使用到这个组件的界面有：目标列表，业绩变化分析，铺市分析，员工业绩汇总表，客户销售/退货汇总表，单据应收列表，未铺货客户列表，商品销售/退货汇总表，品牌利润明细，商品采销明细，客户应收金额</td></tr>
+</table>
+</div>
+<ul><li>界面数据表复用</li></ul>
+<br>
+<div class="table-container">
+<table>
+<tr><th></th><th>模块</th><th>内容</th><th>说明</th></tr>
+<tr><td><img src="images/image_247.jpeg" alt="9acc3fd24ad5b172e394f85beb34a6c7" title="9acc3fd24ad5b172e394f85beb34a6c7"> <img src="images/image_248.jpeg" alt="829915d38f6c1212e49545b5e19cd4d1" title="829915d38f6c1212e49545b5e19cd4d1"> <img src="images/image_250.jpeg" alt="b99cfc02d2775a59333773c666be2cf8" title="b99cfc02d2775a59333773c666be2cf8"> <img src="images/image_251.jpeg" alt="83932873ed157552bdee0d125ce9eb8f" title="83932873ed157552bdee0d125ce9eb8f"> <img src="images/image_252.jpeg" alt="25b5f12770262fa4d20fc3bc81e9c0fd" title="25b5f12770262fa4d20fc3bc81e9c0fd"> <img src="images/image_253.jpeg" alt="5a9fc91f1a602463175d29cb34988422" title="5a9fc91f1a602463175d29cb34988422"> <img src="images/image_254.jpeg" alt="7eeb1ae8935ca84a0e1dbd2de52cac7a" title="7eeb1ae8935ca84a0e1dbd2de52cac7a"> <img src="images/image_255.jpeg" alt="4d2f2bf27e33d41b373a5e29d8c4b550" title="4d2f2bf27e33d41b373a5e29d8c4b550"> <img src="images/image_256.jpeg" alt="ab63c96f4c42f5e765fc05b1b1908924" title="ab63c96f4c42f5e765fc05b1b1908924"> <img src="images/image_257.jpeg" alt="9a67f8734114d17913e1a46dc6d83b56" title="9a67f8734114d17913e1a46dc6d83b56"> <img src="images/image_258.jpeg" alt="08102f14c42ece5ba450963c9ea63dc7" title="08102f14c42ece5ba450963c9ea63dc7"> <img src="images/image_259.jpeg" alt="be67a9fd0256873fdacf055f62470954" title="be67a9fd0256873fdacf055f62470954"> <img src="images/image_003.jpeg" alt="30f3c258349870c62e5924f0858da19c" title="30f3c258349870c62e5924f0858da19c"> <img src="images/image_004.jpeg" alt="4f3c89843765d236f304cbd15dc8bd77" title="4f3c89843765d236f304cbd15dc8bd77"> <img src="images/image_005.jpeg" alt="6086efcd4c90c6685db16642e0176da1" title="6086efcd4c90c6685db16642e0176da1"> <img src="images/image_006.jpeg" alt="a6f1a241273033efe3c85533ed98994b" title="a6f1a241273033efe3c85533ed98994b"> <img src="images/image_007.jpeg" alt="2d139d07b526a2f3be19cce2d66f477c" title="2d139d07b526a2f3be19cce2d66f477c"> <img src="images/image_008.jpeg" alt="8e7dcfc3e8a106cc0a78398b3143da2a" title="8e7dcfc3e8a106cc0a78398b3143da2a"></td><td>数据区展现</td><td>用于展示不同字段的数据</td><td>许多界面均复用了这个组件，如员工月报 员工业绩汇总表 拜访分析 员工利润分析变化 客户整体分析 客户销售/退货汇总表 单据应收列表 未铺市客户列表 商品销售/退货汇总表 商品利润明细 未铺货商品列表 铺市分析 商品铺市 品牌销售/退货汇总表 品牌利润明细 商品采销明细 品牌采销明细 客户应收金额</td></tr>
+</table>
+</div>
+<ul><li>整体界面复用</li></ul>
+<br>
+<div class="table-container">
+<table>
+<tr><th></th><th>模块</th><th>内容</th><th>说明</th></tr>
+<tr><td><img src="images/image_181.jpeg" alt="1b7e953de6274fcc6a3d089ec366aaa7" title="1b7e953de6274fcc6a3d089ec366aaa7"> 员工整体分析 <img src="images/image_009.jpeg" alt="392267a7022f6e673f7b888e1b3b4b25" title="392267a7022f6e673f7b888e1b3b4b25"> <img src="images/image_010.jpeg" alt="17e140276839d277e11a2c1d5b4ec1cc" title="17e140276839d277e11a2c1d5b4ec1cc"></td><td>页面布局</td><td>页面布局基本一致，只有少量元素不同， 综合月报与综合日报 员工整体分析，客户整体分析与商品整体分析</td><td>综合月报与综合日报 <img src="images/image_180.jpeg" alt="b612b96a83f7e85f7442a2a84c7d74fe" title="b612b96a83f7e85f7442a2a84c7d74fe"> 客户整体分析 <img src="images/image_011.jpeg" alt="f531361d57cf751a9a6d3d0e41e9caa2" title="f531361d57cf751a9a6d3d0e41e9caa2"> <img src="images/image_012.jpeg" alt="fd69a1a9aa59a2d4ab28e2b313fb18c5" title="fd69a1a9aa59a2d4ab28e2b313fb18c5"> 商品整体分析 <img src="images/image_014.jpeg" alt="03c31c8f960ba0fe029087a435bac73b" title="03c31c8f960ba0fe029087a435bac73b"> <img src="images/image_015.jpeg" alt="27304cd0aa6c02e5d03c98fe1f9d78d0" title="27304cd0aa6c02e5d03c98fe1f9d78d0"> <img src="images/image_252.jpeg" alt="25b5f12770262fa4d20fc3bc81e9c0fd" title="25b5f12770262fa4d20fc3bc81e9c0fd"></td></tr>
+<tr><td><img src="images/image_016.jpeg" alt="875c029133c632e5fef55299fffc0539" title="875c029133c632e5fef55299fffc0539"></td><td></td><td>元素完全一样</td><td>员工日报与单员工分析 <img src="images/image_017.jpeg" alt="1aed196c281b4b731e00ee344f9abedf" title="1aed196c281b4b731e00ee344f9abedf"></td></tr>
+<tr><td>客户销退汇总 <img src="images/image_253.jpeg" alt="5a9fc91f1a602463175d29cb34988422" title="5a9fc91f1a602463175d29cb34988422"> 品牌销退汇总 <img src="images/image_004.jpeg" alt="4f3c89843765d236f304cbd15dc8bd77" title="4f3c89843765d236f304cbd15dc8bd77"> 员工业绩汇总表 <img src="images/image_248.jpeg" alt="829915d38f6c1212e49545b5e19cd4d1" title="829915d38f6c1212e49545b5e19cd4d1"> 品牌利润明细 <img src="images/image_005.jpeg" alt="6086efcd4c90c6685db16642e0176da1" title="6086efcd4c90c6685db16642e0176da1"> 单据应收列表 <img src="images/image_254.jpeg" alt="7eeb1ae8935ca84a0e1dbd2de52cac7a" title="7eeb1ae8935ca84a0e1dbd2de52cac7a"></td><td>页面布局</td><td>页面布局基本一致，只有少量元素不同，商品销退汇总，商品利润明细，商品采销明细，商品销退汇总 布局一样 客户销退汇总，品牌销退汇总，员工业绩汇总表，品牌利润明细，单据应收列表一样 客户应收金额 <img src="images/image_008.jpeg" alt="8e7dcfc3e8a106cc0a78398b3143da2a" title="8e7dcfc3e8a106cc0a78398b3143da2a"> 员工利润分析变化 <img src="images/image_251.jpeg" alt="83932873ed157552bdee0d125ce9eb8f" title="83932873ed157552bdee0d125ce9eb8f"> 铺市分析 <img src="images/image_259.jpeg" alt="be67a9fd0256873fdacf055f62470954" title="be67a9fd0256873fdacf055f62470954"></td><td>商品销退汇总 <img src="images/image_256.jpeg" alt="ab63c96f4c42f5e765fc05b1b1908924" title="ab63c96f4c42f5e765fc05b1b1908924"> 商品利润明细 <img src="images/image_257.jpeg" alt="9a67f8734114d17913e1a46dc6d83b56" title="9a67f8734114d17913e1a46dc6d83b56"> 商品采销明细 <img src="images/image_006.jpeg" alt="a6f1a241273033efe3c85533ed98994b" title="a6f1a241273033efe3c85533ed98994b"> 商品销退汇总 <img src="images/image_256.jpeg" alt="ab63c96f4c42f5e765fc05b1b1908924" title="ab63c96f4c42f5e765fc05b1b1908924"></td></tr>
+</table>
+</div>
+<p>参考指标</p>
+<p><a id="indicator-1"></a></p>
+<ul><li><strong>[1]</strong> 本期订单金额</li></ul>
+<p><img src="images/image_018.png" alt="image" title="image"></p>
+<p><a id="indicator-2"></a></p>
+<ul><li><strong>[2]</strong> 拜访客户数</li></ul>
+<p><img src="images/image_019.jpeg" alt="663c9f5f8f367fb8bc959352b98e815c" title="663c9f5f8f367fb8bc959352b98e815c"></p>
+<p><a id="indicator-3"></a></p>
+<ul><li><strong>[3]</strong> 拜访客户次数</li></ul>
+<p><img src="images/image_020.png" alt="image" title="image"></p>
+<p><a id="indicator-4"></a></p>
+<ul><li><strong>[4]</strong> 拜访成单率</li></ul>
+<p><img src="images/image_021.png" alt="image" title="image"></p>
+<p><a id="indicator-5"></a></p>
+<ul><li><strong>[5]</strong> 拜访平均下单量</li></ul>
+<p><img src="images/image_022.png" alt="image" title="image"></p>
+<p><a id="indicator-6"></a></p>
+<ul><li><strong>[6]</strong> 变化值</li></ul>
+<p><img src="images/image_023.jpeg" alt="d6b041bd8b6e5e259f4333e1f26ab260" title="d6b041bd8b6e5e259f4333e1f26ab260"></p>
+<p><a id="indicator-7"></a></p>
+<ul><li><strong>[7]</strong> 本期</li></ul>
+<p><img src="images/image_025.png" alt="image" title="image"></p>
+<p><a id="indicator-8"></a></p>
+<ul><li><strong>[8]</strong> 成交客单价</li></ul>
+<p><img src="images/image_026.jpeg" alt="fadaa37c96efb6e6128976b3d650ab5d" title="fadaa37c96efb6e6128976b3d650ab5d"></p>
+<p><a id="indicator-9"></a></p>
+<ul><li><strong>[9]</strong> 采购金额</li></ul>
+<p><img src="images/image_027.png" alt="image" title="image"></p>
+<p><a id="indicator-10"></a></p>
+<ul><li><strong>[10]</strong> 出库</li></ul>
+<p><img src="images/image_028.png" alt="image" title="image"></p>
+<p><a id="indicator-11"></a></p>
+<ul><li><strong>[11]</strong> 采销比</li></ul>
+<p><img src="images/image_029.png" alt="image" title="image"></p>
+<p><a id="indicator-12"></a></p>
+<ul><li><strong>[12]</strong> 采购单价（小 ）</li></ul>
+<p><img src="images/image_030.png" alt="image" title="image"></p>
+<p><a id="indicator-13"></a></p>
+<ul><li><strong>[13]</strong> 订单金额</li></ul>
+<p><img src="images/image_031.png" alt="image" title="image"></p>
+<p><a id="indicator-14"></a></p>
+<ul><li><strong>[14]</strong> 订单数量</li></ul>
+<p><img src="images/image_032.png" alt="image" title="image"></p>
+<p><a id="indicator-15"></a></p>
+<ul><li><strong>[15]</strong> 动销品牌数</li></ul>
+<p><img src="images/image_033.png" alt="image" title="image"></p>
+<p><a id="indicator-16"></a></p>
+<ul><li><strong>[16]</strong> 动销客户数</li></ul>
+<p><img src="images/image_034.jpeg" alt="8d8efa3789b37c6d03f18f1f4bbee1e7" title="8d8efa3789b37c6d03f18f1f4bbee1e7"></p>
+<p><a id="indicator-17"></a></p>
+<ul><li><strong>[17]</strong> 当月回款金额</li></ul>
+<p><img src="images/image_036.png" alt="image" title="image"></p>
+<p><a id="indicator-18"></a></p>
+<ul><li><strong>[18]</strong> 当月回款率</li></ul>
+<p><img src="images/image_037.png" alt="image" title="image"></p>
+<p><a id="indicator-19"></a></p>
+<ul><li><strong>[19]</strong> 单据回款率</li></ul>
+<p><img src="images/image_038.png" alt="image" title="image"></p>
+<p><a id="indicator-20"></a></p>
+<ul><li><strong>[20]</strong> 订单金额占比</li></ul>
+<p><img src="images/image_039.png" alt="image" title="image"></p>
+<p><a id="indicator-21"></a></p>
+<ul><li><strong>[21]</strong> 当前业务库存</li></ul>
+<p><img src="images/image_040.png" alt="image" title="image"></p>
+<p><a id="indicator-22"></a></p>
+<ul><li><strong>[22]</strong> 订单及时率</li></ul>
+<p><img src="images/image_041.png" alt="image" title="image"></p>
+<p><a id="indicator-23"></a></p>
+<ul><li><strong>[23]</strong> 档案客户数</li></ul>
+<p><img src="images/image_042.png" alt="image" title="image"></p>
+<p><a id="indicator-24"></a></p>
+<ul><li><strong>[24]</strong> 单品利润</li></ul>
+<p><img src="images/image_043.png" alt="image" title="image"></p>
+<p><a id="indicator-25"></a></p>
+<ul><li><strong>[25]</strong> 订单商品数量</li></ul>
+<p><img src="images/image_044.png" alt="image" title="image"></p>
+<p><a id="indicator-26"></a></p>
+<ul><li><strong>[26]</strong> 订单单数</li></ul>
+<p><img src="images/image_045.png" alt="image" title="image"></p>
+<p><a id="indicator-27"></a></p>
+<ul><li><strong>[27]</strong> 大单位销售数量</li></ul>
+<p><img src="images/image_047.png" alt="image" title="image"></p>
+<p><a id="indicator-28"></a></p>
+<ul><li><strong>[28]</strong> 大单位退货数量</li></ul>
+<p><img src="images/image_048.png" alt="image" title="image"></p>
+<p><a id="indicator-29"></a></p>
+<ul><li><strong>[29]</strong> 大单位净销售数量（不含赠 ）</li></ul>
+<p><img src="images/image_049.png" alt="image" title="image"></p>
+<p><a id="indicator-30"></a></p>
+<ul><li><strong>[30]</strong> 大单位销售数量（不含赠 ）</li></ul>
+<p><img src="images/image_050.png" alt="image" title="image"></p>
+<p><a id="indicator-31"></a></p>
+<ul><li><strong>[31]</strong> 负责客户数</li></ul>
+<p><img src="images/image_051.png" alt="image" title="image"></p>
+<p><a id="indicator-32"></a></p>
+<ul><li><strong>[32]</strong> 回款金额</li></ul>
+<p><img src="images/image_052.jpeg" alt="55483c811dbb653251c7381489a5b6c3" title="55483c811dbb653251c7381489a5b6c3"></p>
+<p><a id="indicator-33"></a></p>
+<ul><li><strong>[33]</strong> 合作客户数</li></ul>
+<p><img src="images/image_053.jpeg" alt="878942958d8fa04352cfb7f19a2e0042" title="878942958d8fa04352cfb7f19a2e0042"></p>
+<p><a id="indicator-34"></a></p>
+<ul><li><strong>[34]</strong> 获利能力</li></ul>
+<p><img src="images/image_054.jpeg" alt="cb28c73fb82dccf61ed2a887291f021f" title="cb28c73fb82dccf61ed2a887291f021f"></p>
+<p><a id="indicator-35"></a></p>
+<ul><li><strong>[35]</strong> 环比率</li></ul>
+<p><img src="images/image_055.png" alt="image" title="image"></p>
+<p><a id="indicator-36"></a></p>
+<ul><li><strong>[36]</strong> 回款</li></ul>
+<p><img src="images/image_056.png" alt="image" title="image"></p>
+<p><a id="indicator-37"></a></p>
+<ul><li><strong>[37]</strong> 金额退货率</li></ul>
+<p><img src="images/image_058.png" alt="image" title="image"></p>
+<p><a id="indicator-38"></a></p>
+<ul><li><strong>[38]</strong> 净销售额</li></ul>
+<p><img src="images/image_059.jpeg" alt="4d6092623c8d00abed115b2cf44d5468" title="4d6092623c8d00abed115b2cf44d5468"></p>
+<p><a id="indicator-39"></a></p>
+<ul><li><strong>[39]</strong> 近7天订单履约能力</li></ul>
+<p><img src="images/image_060.png" alt="image" title="image"></p>
+<p><a id="indicator-40"></a></p>
+<ul><li><strong>[40]</strong> 距上次拜访天数</li></ul>
+<p><img src="images/image_061.png" alt="image" title="image"></p>
+<p><a id="indicator-41"></a></p>
+<ul><li><strong>[41]</strong> 净销售数量</li></ul>
+<p><img src="images/image_062.png" alt="image" title="image"></p>
+<p><a id="indicator-42"></a></p>
+<ul><li><strong>[42]</strong> 净销售单价 （ 小 ）</li></ul>
+<p><img src="images/image_063.png" alt="image" title="image"></p>
+<p><a id="indicator-43"></a></p>
+<ul><li><strong>[43]</strong> 净销售重量 （ kg ）</li></ul>
+<p><img src="images/image_064.png" alt="image" title="image"></p>
+<p><a id="indicator-44"></a></p>
+<ul><li><strong>[44]</strong> 净销售重量（吨 ）</li></ul>
+<p><img src="images/image_065.png" alt="image" title="image"></p>
+<p><a id="indicator-45"></a></p>
+<ul><li><strong>[45]</strong> 净销售量</li></ul>
+<p><img src="images/image_066.png" alt="image" title="image"></p>
+<p><a id="indicator-46"></a></p>
+<ul><li><strong>[46]</strong> 客户动销率</li></ul>
+<p><img src="images/image_067.png" alt="image" title="image"></p>
+<p><a id="indicator-47"></a></p>
+<ul><li><strong>[47]</strong> 库存金额</li></ul>
+<p><img src="images/image_069.png" alt="image" title="image"></p>
+<p><a id="indicator-48"></a></p>
+<ul><li><strong>[48]</strong> 库内</li></ul>
+<p><img src="images/image_070.png" alt="image" title="image"></p>
+<p><a id="indicator-49"></a></p>
+<ul><li><strong>[49]</strong> 客户利润</li></ul>
+<p><img src="images/image_071.png" alt="e5e70547cc3c245f5b7bdb200d6d9bce_0" title="e5e70547cc3c245f5b7bdb200d6d9bce_0"></p>
+<p><a id="indicator-50"></a></p>
+<ul><li><strong>[50]</strong> 客户折让</li></ul>
+<p><img src="images/image_072.png" alt="image" title="image"></p>
+<p><a id="indicator-51"></a></p>
+<ul><li><strong>[51]</strong> 客户其他收入</li></ul>
+<p><img src="images/image_073.png" alt="image" title="image"></p>
+<p><a id="indicator-52"></a></p>
+<ul><li><strong>[52]</strong> 客户费用</li></ul>
+<p><img src="images/image_074.png" alt="image" title="image"></p>
+<p><a id="indicator-53"></a></p>
+<ul><li><strong>[53]</strong> 客户拜访率</li></ul>
+<p><img src="images/image_075.png" alt="image" title="image"></p>
+<p><a id="indicator-54"></a></p>
+<ul><li><strong>[54]</strong> 库存满足率</li></ul>
+<p><img src="images/image_076.png" alt="image" title="image"></p>
+<p><a id="indicator-55"></a></p>
+<ul><li><strong>[55]</strong> 库存成本</li></ul>
+<p><img src="images/image_077.png" alt="image" title="image"></p>
+<p><a id="indicator-56"></a></p>
+<ul><li><strong>[56]</strong> 客户回款</li></ul>
+<p><img src="images/image_078.jpeg" alt="a00f0f1e946f073699f07abbcb226809" title="a00f0f1e946f073699f07abbcb226809"></p>
+<p><a id="indicator-57"></a></p>
+<ul><li><strong>[57]</strong> 库存数量</li></ul>
+<p><img src="images/image_080.png" alt="image" title="image"></p>
+<p><a id="indicator-58"></a></p>
+<ul><li><strong>[58]</strong> 客户回款（按业务员）</li></ul>
+<p><img src="images/image_081.png" alt="image" title="image"></p>
+<p><a id="indicator-59"></a></p>
+<ul><li><strong>[59]</strong> 毛利</li></ul>
+<p><img src="images/image_082.png" alt="image" title="image"></p>
+<p><a id="indicator-60"></a></p>
+<ul><li><strong>[60]</strong> 目标进展正常</li></ul>
+<p><img src="images/image_083.png" alt="image" title="image"></p>
+<p><a id="indicator-61"></a></p>
+<ul><li><strong>[61]</strong> 目标进展缓慢</li></ul>
+<p><img src="images/image_084.png" alt="image" title="image"></p>
+<p><a id="indicator-62"></a></p>
+<ul><li><strong>[62]</strong> 毛利率</li></ul>
+<p><img src="images/image_085.jpeg" alt="494f9cdfd579a6492629c50bbe62f142" title="494f9cdfd579a6492629c50bbe62f142"></p>
+<p><a id="indicator-63"></a></p>
+<ul><li><strong>[63]</strong> 铺货商品数</li></ul>
+<p><img src="images/image_086.jpeg" alt="add6e4c29e4a29fd1a8a0251549cf1a0" title="add6e4c29e4a29fd1a8a0251549cf1a0"></p>
+<p><a id="indicator-64"></a></p>
+<ul><li><strong>[64]</strong> 品牌铺市率</li></ul>
+<p><img src="images/image_087.png" alt="image" title="image"></p>
+<p><a id="indicator-65"></a></p>
+<ul><li><strong>[65]</strong> 铺市率</li></ul>
+<p><img src="images/image_088.png" alt="image" title="image"></p>
+<p><a id="indicator-66"></a></p>
+<ul><li><strong>[66]</strong> 品牌采销比</li></ul>
+<p><img src="images/image_089.png" alt="image" title="image"></p>
+<p><a id="indicator-67"></a></p>
+<ul><li><strong>[67]</strong> 品牌客户收入</li></ul>
+<p><img src="images/image_091.png" alt="image" title="image"></p>
+<p><a id="indicator-68"></a></p>
+<ul><li><strong>[68]</strong> 品牌客户费用</li></ul>
+<p><img src="images/image_092.png" alt="image" title="image"></p>
+<p><a id="indicator-69"></a></p>
+<ul><li><strong>[69]</strong> 品牌利润</li></ul>
+<p><img src="images/image_093.png" alt="image" title="image"></p>
+<p><a id="indicator-70"></a></p>
+<ul><li><strong>[70]</strong> 铺货客户数</li></ul>
+<p><img src="images/image_094.png" alt="44cecb5e1725fcfdf724cbce14aff403_0" title="44cecb5e1725fcfdf724cbce14aff403_0"></p>
+<p><a id="indicator-71"></a></p>
+<ul><li><strong>[71]</strong> 勤劳度</li></ul>
+<p><img src="images/image_095.png" alt="image" title="image"></p>
+<p><a id="indicator-72"></a></p>
+<ul><li><strong>[72]</strong> 入库</li></ul>
+<p><img src="images/image_096.png" alt="image" title="image"></p>
+<p><a id="indicator-73"></a></p>
+<ul><li><strong>[73]</strong> 人均拜访次数</li></ul>
+<p><img src="images/image_097.png" alt="image" title="image"></p>
+<p><a id="indicator-74"></a></p>
+<ul><li><strong>[74]</strong> 商品销售数量</li></ul>
+<p><img src="images/image_098.png" alt="image" title="image"></p>
+<p><a id="indicator-75"></a></p>
+<ul><li><strong>[75]</strong> 商品退货数量</li></ul>
+<p><img src="images/image_099.png" alt="image" title="image"></p>
+<p><a id="indicator-76"></a></p>
+<ul><li><strong>[76]</strong> 商品动销率</li></ul>
+<p><img src="images/image_100.png" alt="image" title="image"></p>
+<p><a id="indicator-77"></a></p>
+<ul><li><strong>[77]</strong> 上期订单金额</li></ul>
+<p><img src="images/image_102.png" alt="image" title="image"></p>
+<p><a id="indicator-78"></a></p>
+<ul><li><strong>[78]</strong> 商品铺市率</li></ul>
+<p><img src="images/image_103.png" alt="image" title="image"></p>
+<p><a id="indicator-79"></a></p>
+<ul><li><strong>[79]</strong> 商品成本</li></ul>
+<p><img src="images/image_104.png" alt="image" title="image"></p>
+<p><a id="indicator-80"></a></p>
+<ul><li><strong>[80]</strong> 商品费用</li></ul>
+<p><img src="images/image_105.png" alt="image" title="image"></p>
+<p><a id="indicator-81"></a></p>
+<ul><li><strong>[81]</strong> 商品利润</li></ul>
+<p><img src="images/image_106.png" alt="image" title="image"></p>
+<p><a id="indicator-82"></a></p>
+<ul><li><strong>[82]</strong> 实物库存</li></ul>
+<p><img src="images/image_107.png" alt="image" title="image"></p>
+<p><a id="indicator-83"></a></p>
+<ul><li><strong>[83]</strong> 上次拜访日期</li></ul>
+<p><img src="images/image_108.png" alt="image" title="image"></p>
+<p><a id="indicator-84"></a></p>
+<ul><li><strong>[84]</strong> 商品采销比</li></ul>
+<p><img src="images/image_109.jpeg" alt="e5e9daec5e6669259b6244236904436c" title="e5e9daec5e6669259b6244236904436c"></p>
+<p><a id="indicator-85"></a></p>
+<ul><li><strong>[85]</strong> 退货金额</li></ul>
+<p><img src="images/image_110.jpeg" alt="e6c9ee579ff090f161d5d7449811519e" title="e6c9ee579ff090f161d5d7449811519e"></p>
+<p><a id="indicator-86"></a></p>
+<ul><li><strong>[86]</strong> 退货金额占比</li></ul>
+<p><img src="images/image_111.png" alt="image" title="image"></p>
+<p><a id="indicator-87"></a></p>
+<ul><li><strong>[87]</strong> 退货率</li></ul>
+<p><img src="images/image_114.png" alt="image" title="image"></p>
+<p><a id="indicator-88"></a></p>
+<ul><li><strong>[88]</strong> 退货订单数量</li></ul>
+<p><img src="images/image_115.png" alt="image" title="image"></p>
+<p><a id="indicator-89"></a></p>
+<ul><li><strong>[89]</strong> 退货商品数</li></ul>
+<p><img src="images/image_116.png" alt="image" title="image"></p>
+<p><a id="indicator-90"></a></p>
+<ul><li><strong>[90]</strong> 退货客户数</li></ul>
+<p><img src="images/image_117.png" alt="image" title="image"></p>
+<p><a id="indicator-91"></a></p>
+<ul><li><strong>[91]</strong> 同期订单金额</li></ul>
+<p><img src="images/image_118.png" alt="image" title="image"></p>
+<p><a id="indicator-92"></a></p>
+<ul><li><strong>[92]</strong> 退货客户率</li></ul>
+<p><img src="images/image_119.png" alt="image" title="image"></p>
+<p><a id="indicator-93"></a></p>
+<ul><li><strong>[93]</strong> 推品</li></ul>
+<p><img src="images/image_120.png" alt="image" title="image"></p>
+<p><a id="indicator-94"></a></p>
+<ul><li><strong>[94]</strong> 退货风险</li></ul>
+<p><img src="images/image_121.png" alt="image" title="image"></p>
+<p><a id="indicator-95"></a></p>
+<ul><li><strong>[95]</strong> 拓客</li></ul>
+<p><img src="images/image_122.png" alt="image" title="image"></p>
+<p><a id="indicator-96"></a></p>
+<ul><li><strong>[96]</strong> 同期</li></ul>
+<p><img src="images/image_123.png" alt="image" title="image"></p>
+<p><a id="indicator-97"></a></p>
+<ul><li><strong>[97]</strong> 同比率</li></ul>
+<p><img src="images/image_125.png" alt="image" title="image"></p>
+<p><a id="indicator-98"></a></p>
+<ul><li><strong>[98]</strong> 退货异常客户数</li></ul>
+<p><img src="images/image_126.png" alt="image" title="image"></p>
+<p><a id="indicator-99"></a></p>
+<ul><li><strong>[99]</strong> 退货商品数量</li></ul>
+<p><img src="images/image_127.png" alt="image" title="image"></p>
+<p><a id="indicator-100"></a></p>
+<ul><li><strong>[100]</strong> 退货订单数</li></ul>
+<p><img src="images/image_128.png" alt="image" title="image"></p>
+<p><a id="indicator-101"></a></p>
+<ul><li><strong>[101]</strong> 退货数量</li></ul>
+<p><img src="images/image_129.png" alt="image" title="image"></p>
+<p><a id="indicator-102"></a></p>
+<ul><li><strong>[102]</strong> 退货单数量</li></ul>
+<p><img src="images/image_130.png" alt="image" title="image"></p>
+<p><a id="indicator-103"></a></p>
+<ul><li><strong>[103]</strong> 退货重量 （ kg ）</li></ul>
+<p><img src="images/image_131.png" alt="image" title="image"></p>
+<p><a id="indicator-104"></a></p>
+<ul><li><strong>[104]</strong> 退货重量（吨 ）</li></ul>
+<p><img src="images/image_132.png" alt="image" title="image"></p>
+<p><a id="indicator-105"></a></p>
+<ul><li><strong>[105]</strong> 未动销商品数</li></ul>
+<p><img src="images/image_133.png" alt="image" title="image"></p>
+<p><a id="indicator-106"></a></p>
+<ul><li><strong>[106]</strong> 未动销品牌数</li></ul>
+<p><img src="images/image_134.png" alt="image" title="image"></p>
+<p><a id="indicator-107"></a></p>
+<ul><li><strong>[107]</strong> 未动销客户数</li></ul>
+<p><img src="images/image_136.png" alt="image" title="image"></p>
+<p><a id="indicator-108"></a></p>
+<ul><li><strong>[108]</strong> 未结金额</li></ul>
+<p><img src="images/image_137.png" alt="image" title="image"></p>
+<p><a id="indicator-109"></a></p>
+<ul><li><strong>[109]</strong> 未完成目标数</li></ul>
+<p><img src="images/image_138.png" alt="image" title="image"></p>
+<p><a id="indicator-110"></a></p>
+<ul><li><strong>[110]</strong> 未结款金额</li></ul>
+<p><img src="images/image_139.png" alt="image" title="image"></p>
+<p><a id="indicator-111"></a></p>
+<ul><li><strong>[111]</strong> 销售金额</li></ul>
+<p><img src="images/image_140.jpeg" alt="314ee084b072ad26ccaf443dbb3a251c" title="314ee084b072ad26ccaf443dbb3a251c"></p>
+<p><a id="indicator-112"></a></p>
+<ul><li><strong>[112]</strong> 新增客户数</li></ul>
+<p><img src="images/image_141.jpeg" alt="17cb0a83560f61d3c4cc5dd1946aacfe" title="17cb0a83560f61d3c4cc5dd1946aacfe"></p>
+<p><a id="indicator-113"></a></p>
+<ul><li><strong>[113]</strong> 销 售</li></ul>
+<p><img src="images/image_142.png" alt="image" title="image"></p>
+<p><a id="indicator-114"></a></p>
+<ul><li><strong>[114]</strong> 销售人效</li></ul>
+<p><img src="images/image_143.png" alt="image" title="image"></p>
+<p><a id="indicator-115"></a></p>
+<ul><li><strong>[115]</strong> 销售店效</li></ul>
+<p><img src="images/image_144.png" alt="image" title="image"></p>
+<p><a id="indicator-116"></a></p>
+<ul><li><strong>[116]</strong> 销售品效</li></ul>
+<p><img src="images/image_145.png" alt="image" title="image"></p>
+<p><a id="indicator-117"></a></p>
+<ul><li><strong>[117]</strong> 销售单价 （ 小 ）</li></ul>
+<p><img src="images/image_147.png" alt="image" title="image"></p>
+<p><a id="indicator-118"></a></p>
+<ul><li><strong>[118]</strong> 销售回款金额</li></ul>
+<p><img src="images/image_148.png" alt="image" title="image"></p>
+<p><a id="indicator-119"></a></p>
+<ul><li><strong>[119]</strong> 销售回款</li></ul>
+<p><img src="images/image_149.png" alt="image" title="image"></p>
+<p><a id="indicator-120"></a></p>
+<ul><li><strong>[120]</strong> 销售未结金额</li></ul>
+<p><img src="images/image_150.png" alt="image" title="image"></p>
+<p><a id="indicator-121"></a></p>
+<ul><li><strong>[121]</strong> 销售毛利</li></ul>
+<p><img src="images/image_151.png" alt="image" title="image"></p>
+<p><a id="indicator-122"></a></p>
+<ul><li><strong>[122]</strong> 销售数量</li></ul>
+<p><img src="images/image_152.png" alt="image" title="image"></p>
+<p><a id="indicator-123"></a></p>
+<ul><li><strong>[123]</strong> 下单金额</li></ul>
+<p><img src="images/image_153.png" alt="image" title="image"></p>
+<p><a id="indicator-124"></a></p>
+<ul><li><strong>[124]</strong> 下单数量</li></ul>
+<p><img src="images/image_154.png" alt="image" title="image"></p>
+<p><a id="indicator-125"></a></p>
+<ul><li><strong>[125]</strong> 销售已结</li></ul>
+<p><img src="images/image_155.png" alt="image" title="image"></p>
+<p><a id="indicator-126"></a></p>
+<ul><li><strong>[126]</strong> 销售已结金额</li></ul>
+<p><img src="images/image_156.png" alt="image" title="image"></p>
+<p><a id="indicator-127"></a></p>
+<ul><li><strong>[127]</strong> 销售重量 （ kg ）</li></ul>
+<p><img src="images/image_158.png" alt="image" title="image"></p>
+<p><a id="indicator-128"></a></p>
+<ul><li><strong>[128]</strong> 销售重量（吨 ）</li></ul>
+<p><img src="images/image_159.png" alt="image" title="image"></p>
+<p><a id="indicator-129"></a></p>
+<ul><li><strong>[129]</strong> 销售金额</li></ul>
+<p><img src="images/image_160.png" alt="image" title="image"></p>
+<p><a id="indicator-130"></a></p>
+<ul><li><strong>[130]</strong> 应收余额</li></ul>
+<p><img src="images/image_161.jpeg" alt="ab46010f2df6f3a78c23b888d9d9cd0e" title="ab46010f2df6f3a78c23b888d9d9cd0e"></p>
+<p><a id="indicator-131"></a></p>
+<ul><li><strong>[131]</strong> 应收金额</li></ul>
+<p><img src="images/image_162.jpeg" alt="95b9eccf5dc4131e89ef93900b41a02e" title="95b9eccf5dc4131e89ef93900b41a02e"></p>
+<p><a id="indicator-132"></a></p>
+<ul><li><strong>[132]</strong> 已结金额</li></ul>
+<p><img src="images/image_163.png" alt="image" title="image"></p>
+<p><a id="indicator-133"></a></p>
+<ul><li><strong>[133]</strong> 员工利润</li></ul>
+<p><img src="images/image_164.png" alt="image" title="image"></p>
+<p><a id="indicator-134"></a></p>
+<ul><li><strong>[134]</strong> 有效目标个数</li></ul>
+<p><img src="images/image_165.png" alt="image" title="image"></p>
+<p><a id="indicator-135"></a></p>
+<ul><li><strong>[135]</strong> 已完成目标数</li></ul>
+<p><img src="images/image_166.png" alt="image" title="image"></p>
+<p><a id="indicator-136"></a></p>
+<ul><li><strong>[136]</strong> 预计可售天数</li></ul>
+<p><img src="images/image_167.png" alt="image" title="image"></p>
+<p><a id="indicator-137"></a></p>
+<ul><li><strong>[137]</strong> 有效客户数</li></ul>
+<p><img src="images/image_169.png" alt="image" title="image"></p>
+<p><a id="indicator-138"></a></p>
+<ul><li><strong>[138]</strong> 最早应收未结金额</li></ul>
+<p><img src="images/image_170.png" alt="image" title="image"></p>
+<p><a id="indicator-139"></a></p>
+<ul><li><strong>[139]</strong> 最早应收未结时间</li></ul>
+<p><img src="images/image_171.png" alt="image" title="image"></p>
+<p><a id="indicator-140"></a></p>
+<ul><li><strong>[140]</strong> 最早应收未结金额占比</li></ul>
+<p><img src="images/image_172.png" alt="image" title="image"></p>
+<p><a id="indicator-141"></a></p>
+<ul><li><strong>[141]</strong> 昨日库存值</li></ul>
+<p><img src="images/image_173.png" alt="image" title="image"></p>
+<p><a id="indicator-142"></a></p>
+<ul><li><strong>[142]</strong> 在售有库存</li></ul>
+<p><img src="images/image_174.png" alt="image" title="image"></p>
+<p><a id="indicator-143"></a></p>
+<ul><li><strong>[143]</strong> 在售无库存</li></ul>
+<p><img src="images/image_175.png" alt="image" title="image"></p>
+<p><a id="indicator-144"></a></p>
+<ul><li><strong>[144]</strong> 周转天数</li></ul>
+<p><img src="images/image_176.png" alt="image" title="image"></p>
+<p><a id="indicator-145"></a></p>
+<ul><li><strong>[145]</strong> 在售商品数</li></ul>
+<p><img src="images/image_177.png" alt="image" title="image"></p>
+<p><a id="indicator-146"></a></p>
+<ul><li><strong>[146]</strong> 赠品成本</li></ul>
+<p><img src="images/image_178.png" alt="image" title="image"></p>
+</body>
+</html>
