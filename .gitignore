@@ -118,6 +118,7 @@ Thumbs.db
 # Project specific
 test_output/
 debug_output/
+debug_issues/
 output/
 *.docx
 debug_*.py
@@ -129,3 +130,6 @@ word/
 # Temporary files
 *.tmp
 *.temp
+
+# Test files
+test_image_format.py

@@ -754,6 +754,8 @@ class WordToMarkdownConverter:
         import re
         # 修复类似 ![16](#indicator-16)(images/image_014.jpeg) 的错误格式
         result = re.sub(r'\[(\d+)\]\(#indicator-\1\)\(images/([^)]+)\)', r'![\1](images/\2)', result)
+        # 修复双感叹号问题
+        result = re.sub(r'!!\[', r'![', result)
 
         return result
 
@@ -908,7 +910,7 @@ class WordToMarkdownConverter:
 
     def _convert_table_to_markdown(self, table):
         """
-        将表格转换为Markdown格式
+        将表格转换为Markdown格式，智能处理表头和合并单元格
         """
         try:
             markdown_table = []
@@ -917,62 +919,168 @@ class WordToMarkdownConverter:
             if not rows:
                 return []
 
-            # 确定最大列数
-            max_cols = 0
-            all_rows_data = []
+            # 分析表格结构，包括合并单元格信息
+            table_data = []
+            merge_map = {}  # 记录合并单元格信息
 
-            for row in rows:
+            for row_idx, row in enumerate(rows):
                 cells = row.findall('.//w:tc', self.namespaces)
                 row_data = []
-                for cell in cells:
+
+                for cell_idx, cell in enumerate(cells):
+                    # 提取单元格内容
                     cell_text = self._extract_text_from_paragraph_in_cell(cell)
-                    # 清理单元格文本，移除多余的空白，但保留图片引用
+
+                    # 清理单元格文本
                     if cell_text:
-                        # 保持图片引用的完整性
                         if '![' in cell_text:
-                            # 对于包含图片的单元格，保持原样
                             cell_text = cell_text.strip()
                         else:
-                            # 对于纯文本，清理空白
                             cell_text = ' '.join(cell_text.split())
-                    row_data.append(cell_text or " ")
-                all_rows_data.append(row_data)
-                max_cols = max(max_cols, len(row_data))
 
-            if max_cols == 0:
+                    # 检查合并信息
+                    merge_info = self._get_cell_merge_info(cell)
+
+                    # 记录合并信息
+                    if merge_info['v_merge'] == 'restart':
+                        # 垂直合并开始
+                        merge_map[(row_idx, cell_idx)] = {
+                            'type': 'v_start',
+                            'content': cell_text or " ",
+                            'span': 1  # 将在后续计算实际跨度
+                        }
+                    elif merge_info['v_merge'] == 'continue':
+                        # 垂直合并继续
+                        # 查找对应的开始单元格
+                        for start_row in range(row_idx - 1, -1, -1):
+                            if (start_row, cell_idx) in merge_map and merge_map[(start_row, cell_idx)]['type'] == 'v_start':
+                                merge_map[(start_row, cell_idx)]['span'] += 1
+                                merge_map[(row_idx, cell_idx)] = {
+                                    'type': 'v_continue',
+                                    'start_row': start_row,
+                                    'start_col': cell_idx
+                                }
+                                break
+
+                    row_data.append(cell_text or " ")
+
+                table_data.append(row_data)
+
+            if not table_data:
                 return []
 
-            # 过滤掉完全空白的行（除了第一行表头）
-            filtered_rows = []
-            for i, row_data in enumerate(all_rows_data):
-                if i == 0:  # 保留表头
-                    filtered_rows.append(row_data)
-                else:
-                    # 检查行是否有实际内容
-                    has_content = any(cell.strip() and cell.strip() != " " for cell in row_data)
-                    if has_content:
-                        filtered_rows.append(row_data)
+            # 确定最大列数
+            max_cols = max(len(row) for row in table_data)
 
             # 标准化所有行的列数
-            for row_data in filtered_rows:
+            for row_data in table_data:
                 while len(row_data) < max_cols:
                     row_data.append(" ")
 
+            # 表头始终是第一行，但需要处理其中的图片
+            header_row_idx = 0
+
+            # 处理合并单元格：在Markdown中重复内容
+            processed_data = []
+            for row_idx, row_data in enumerate(table_data):
+                processed_row = []
+                for cell_idx, cell_content in enumerate(row_data):
+                    if (row_idx, cell_idx) in merge_map:
+                        merge_info = merge_map[(row_idx, cell_idx)]
+                        if merge_info['type'] == 'v_continue':
+                            # 这是合并单元格的继续部分
+                            start_row = merge_info['start_row']
+                            start_col = merge_info['start_col']
+                            if (start_row, start_col) in merge_map:
+                                original_content = merge_map[(start_row, start_col)]['content']
+                                # 如果原始内容是图片，且当前行是第二行（第一个数据行），则显示图片
+                                if '![' in original_content and row_idx == 1:
+                                    processed_row.append(original_content)
+                                elif '![' in original_content:
+                                    processed_row.append("↑ 同上")
+                                else:
+                                    processed_row.append(original_content)
+                            else:
+                                processed_row.append("↑ 同上")
+                        else:
+                            # 如果这是合并开始且包含图片
+                            if '![' in cell_content:
+                                if row_idx == 0:  # 表头行不显示图片
+                                    # 提取非图片部分作为表头
+                                    import re
+                                    text_only = re.sub(r'!\[.*?\]\(.*?\)', '', cell_content).strip()
+                                    processed_row.append(text_only or "图片")
+                                else:
+                                    processed_row.append(cell_content)
+                            else:
+                                processed_row.append(cell_content)
+                    else:
+                        processed_row.append(cell_content)
+                processed_data.append(processed_row)
+
+            # 过滤掉完全空白的行
+            filtered_rows = []
+            for i, row_data in enumerate(processed_data):
+                # 检查行是否有实际内容
+                has_content = any(cell.strip() and cell.strip() not in [" ", "↑ 同上"] for cell in row_data)
+                if has_content or i == header_row_idx:  # 保留表头行
+                    filtered_rows.append(row_data)
+
             # 生成表格
             if filtered_rows:
-                # 第一行作为表头
-                header_row = filtered_rows[0]
+                # 找到表头在过滤后数据中的位置
+                actual_header_idx = min(header_row_idx, len(filtered_rows) - 1)
+
+                # 表头
+                header_row = filtered_rows[actual_header_idx]
                 markdown_table.append("| " + " | ".join(header_row) + " |")
                 markdown_table.append("| " + " | ".join(["---"] * max_cols) + " |")
 
-                # 其余行作为数据行
-                for row_data in filtered_rows[1:]:
-                    markdown_table.append("| " + " | ".join(row_data) + " |")
+                # 数据行（表头之前和之后的行）
+                for i, row_data in enumerate(filtered_rows):
+                    if i != actual_header_idx:  # 跳过表头行
+                        markdown_table.append("| " + " | ".join(row_data) + " |")
 
             return markdown_table
 
         except Exception as e:
             return [f"<!-- 表格解析错误: {str(e)} -->"]
+
+    def _get_cell_merge_info(self, cell):
+        """
+        获取单元格的合并信息
+        """
+        merge_info = {
+            'h_merge': None,
+            'v_merge': None,
+            'grid_span': 1
+        }
+
+        try:
+            tc_pr = cell.find('.//w:tcPr', self.namespaces)
+            if tc_pr is not None:
+                # 检查水平合并
+                h_merge = tc_pr.find('.//w:hMerge', self.namespaces)
+                if h_merge is not None:
+                    merge_info['h_merge'] = h_merge.get(f'{{{self.namespaces["w"]}}}val', 'continue')
+
+                # 检查垂直合并
+                v_merge = tc_pr.find('.//w:vMerge', self.namespaces)
+                if v_merge is not None:
+                    merge_info['v_merge'] = v_merge.get(f'{{{self.namespaces["w"]}}}val', 'continue')
+
+                # 检查网格跨度
+                grid_span = tc_pr.find('.//w:gridSpan', self.namespaces)
+                if grid_span is not None:
+                    try:
+                        merge_info['grid_span'] = int(grid_span.get(f'{{{self.namespaces["w"]}}}val', '1'))
+                    except (ValueError, TypeError):
+                        merge_info['grid_span'] = 1
+
+        except Exception:
+            pass
+
+        return merge_info
 
     def _extract_text_from_paragraph_in_cell(self, cell):
         """
