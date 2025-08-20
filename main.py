@@ -192,10 +192,8 @@ class WordToMarkdownConverter:
             elif element.tag.endswith('}sectPr'):  # 节属性，跳过
                 continue
 
-        # 添加指标参考部分
-        indicator_section = self._generate_indicator_references(markdown_lines)
-        if indicator_section:
-            markdown_lines.extend(['', '---', '', '## 指标参考', ''] + indicator_section)
+        # 处理参考指标部分，为每个指标添加锚点ID
+        markdown_lines = self._process_reference_indicators(markdown_lines)
 
         # 清理空行
         cleaned_lines = []
@@ -212,27 +210,47 @@ class WordToMarkdownConverter:
 
     def _generate_indicator_references(self, markdown_lines):
         """
-        生成指标参考部分
+        不再自动生成指标参考部分，因为文档中已有"参考指标"部分
+        """
+        # 返回空列表，不生成自动指标参考
+        return []
+
+    def _process_reference_indicators(self, markdown_lines):
+        """
+        处理参考指标部分，为每个指标添加锚点ID
         """
         import re
-        indicators = set()
+        processed_lines = []
+        in_reference_section = False
+        indicator_counter = 0
 
-        # 从所有行中提取指标编号
         for line in markdown_lines:
-            matches = re.findall(r'\[(\d+)\]', line)
-            indicators.update(matches)
+            # 检测是否进入参考指标部分
+            if line.strip() == "参考指标":
+                in_reference_section = True
+                processed_lines.append(line)
+                continue
 
-        if not indicators:
-            return []
+            # 如果在参考指标部分
+            if in_reference_section:
+                # 检测指标项（以 "- " 开头的行）
+                if line.startswith('- '):
+                    indicator_counter += 1
+                    # 提取指标名称
+                    indicator_name = line[2:].strip()
+                    # 添加锚点ID
+                    processed_lines.append(f'<a id="indicator-{indicator_counter}"></a>')
+                    processed_lines.append(f'- **[{indicator_counter}]** {indicator_name}')
+                else:
+                    processed_lines.append(line)
 
-        # 生成指标参考列表
-        reference_lines = []
-        for indicator in sorted(indicators, key=int):
-            reference_lines.append(f'<a id="indicator-{indicator}"></a>')
-            reference_lines.append(f'**[{indicator}]** - 指标说明待补充')
-            reference_lines.append('')
+                # 检测是否离开参考指标部分（遇到新的标题或结束）
+                if line.startswith('#') and line.strip() != "参考指标":
+                    in_reference_section = False
+            else:
+                processed_lines.append(line)
 
-        return reference_lines
+        return processed_lines
 
     def _convert_markdown_to_html(self, markdown_content, title):
         """
